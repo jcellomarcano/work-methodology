@@ -16,7 +16,7 @@
 | T2 | S2 | delegated (context backstop) | done | `skill_eval.py results`, `08-benchmark/lib/skill_eval_results.py`, 17 tests (RED 27 failures and 5 errors, then GREEN), `EVAL-RESULTS.json` in 18 skills; the case hash and the skill size leave the results file out |
 | T3 | S2 | delegated, then inline for the third installer | done | the three installers and the doctor treat `EVAL-RESULTS.json` as kit-only; RED on four new tests, then GREEN; differential install: only the results files differ |
 | T4 | S2 | blocked until 2026-12-11 06:00 Europe/Madrid (L3) | pending | first real run of the `agentic-review` cases and any rerun; `--real` is the only flag that spends |
-| T5 | S3 | inline | pending | push of `feat/agentic-review` to `origin` after the independent verifier |
+| T5 | S3 | inline | done (L8, L9) | `feat/agentic-review` pushed to `origin` at f40962e after the independent verifier; not merged to `main` |
 
 ## Log
 
@@ -27,3 +27,5 @@
 - L5 (2026-12-09) [Tested]: the stored results read 8 `works`, 9 `review` and 1 not measured before and after the results file was left out of the case hash; a rerun of `skill_eval.py results` writes 0 files.
 - L6 (2026-12-09) [Measured]: all three installers copied every file of a skill folder except `BUILD.json`, so the results file reached `.claude/skills/`, `.pi/` and the agy plugin until T3. The plugin zip packs a BUILD's `srcs` only and never carried it.
 - L7 (2026-12-09) [Assumed]: in the skill, "the owner's request is the consent for one full round" is the agent's reading of how the owner has used the review, not the owner's words.
+- L8 (2026-12-09, independent verifier, read-only, baseline 6d7a909 against 5d054ec) [Tested]: S1 PASS, S2 PASS, no blocker; S3 not verified (no remote command run). Installs with the baseline and the head scripts differ only by the new skill and the absent kit-only files on claude, pi and agy; install twice then uninstall restores the repo; a baseline install followed by a head uninstall leaves nothing; owner-placed `EVAL-RESULTS.json` and `BUILD.json` survive. `results` over a copy of the store reproduces the 17 measured files byte for byte and a malformed entry exits 2 writing nothing. Not blocking: `results` against an empty or foreign store rewrites every file as `not_measured`; `check_judge_rows.py` accepts prose in `posted-now.txt` when it names no finding id; `allowed-tools` omits `Skill`, as `receipt-review` does. Of its probes, the hash and malformed-store ones were already tests; the owner-file survival one was added (it fails when the claude installer stops treating the results file as kit-only).
+- L9 (2026-12-09): native assess of `origin/main..HEAD` read `risk: high`, `review_due: true` (shell scripts under `03-tools/bin/`). No review started: the reviewer runs on the exhausted credential (L3). Pending for after the reset, on the owner's consent.
