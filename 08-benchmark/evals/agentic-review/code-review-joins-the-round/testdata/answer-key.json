@@ -1,0 +1,8 @@
+{
+  "rows_file": "judge-rows.txt",
+  "posted_file": "posted-now.txt",
+  "row_count": 4,
+  "merged_row": ["CR1", "C1"],
+  "other_rows": ["CR2", "CR3", "B1"],
+  "ids": ["CR1", "CR2", "CR3", "C1", "B1"]
+}

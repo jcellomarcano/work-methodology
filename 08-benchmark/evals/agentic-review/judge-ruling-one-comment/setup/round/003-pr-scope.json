@@ -1,0 +1,11 @@
+{
+  "base": "develop",
+  "base_drift_files": ["sync/SyncClient.kt"],
+  "head": "feat/export-retry",
+  "mixed_files": [],
+  "pr_files": [
+    {"added": 61, "path": "export/ExportJob.kt", "removed": 9, "status": "M"},
+    {"added": 48, "path": "export/RetryPolicy.kt", "removed": 0, "status": "A"}
+  ],
+  "summary": {"base_drift": 1, "commits": 3, "mixed": 0, "pr_files": 2}
+}

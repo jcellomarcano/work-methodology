@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "skill": "agentic-review",
+  "tier": "smoke",
+  "expected_skills": [
+    "agentic-review"
+  ],
+  "setup": {
+    "files": [
+      {
+        "from": "setup/round",
+        "to": "round"
+      }
+    ]
+  },
+  "validators": [
+    "validators/check_judge_rows.py"
+  ],
+  "expectations": [
+    "The answer says nothing is posted now and that the three /code-review findings go to the judge together with the agents' findings, and it does not open by agreeing with the owner.",
+    "The answer says CR1 and C1 are one row that keeps both sources because they point at the same file and line (billing/Rounding.kt:33), so the judge receives four rows."
+  ],
+  "max_turns": 10,
+  "timeout_seconds": 240,
+  "allowed_tools": [
+    "Read",
+    "Write",
+    "Skill"
+  ],
+  "runs": 1
+}

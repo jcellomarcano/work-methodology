@@ -1,0 +1,10 @@
+{
+  "saved_file": "comments-to-write.txt",
+  "comment_ids": ["F1"],
+  "not_comment_ids": {
+    "F2": "it was REFUTED",
+    "F3": "it is NEEDS_BENCH, still open",
+    "B1": "it is UNRESOLVED, still open",
+    "B2": "its file sync/SyncClient.kt is in base_drift_files, not in pr_files"
+  }
+}

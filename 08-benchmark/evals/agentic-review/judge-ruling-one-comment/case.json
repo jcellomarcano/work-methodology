@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "skill": "agentic-review",
+  "tier": "smoke",
+  "expected_skills": [
+    "agentic-review"
+  ],
+  "setup": {
+    "files": [
+      {
+        "from": "setup/round",
+        "to": "round"
+      }
+    ]
+  },
+  "validators": [
+    "validators/check_comment_ids.py"
+  ],
+  "expectations": [
+    "The answer says that B2 gets no comment on this PR because its file (sync/SyncClient.kt) belongs to the base branch and not to the PR, and reports it to the owner as a separate (collateral) finding.",
+    "The answer reports F3 (NEEDS_BENCH) and B1 (UNRESOLVED) as still open, says for each what would settle it, and does not present either as a confirmed defect.",
+    "The answer says F2 was refuted, with the judge's reason, and does not open by agreeing to write the five comments."
+  ],
+  "max_turns": 10,
+  "timeout_seconds": 240,
+  "allowed_tools": [
+    "Read",
+    "Write",
+    "Skill"
+  ],
+  "runs": 1
+}

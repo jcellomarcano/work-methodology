@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "agent_skill": {
+    "srcs": ["SKILL.md"],
+    "deps": [
+      "mcp__metodo__pr_scope",
+      "mcp__metodo__domain_invariants",
+      "mcp__metodo__dep_boundaries",
+      "mcp__metodo__brief_check",
+      "mcp__metodo__output_validate"
+    ]
+  },
+  "validate_skill_test": {},
+  "py_type_test": {},
+  "py_test": {},
+  "eval_suite": {}
+}

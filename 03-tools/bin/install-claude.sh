@@ -94,6 +94,7 @@ SKILLS=(
   human-reply
   human-review
   review-comment
+  agentic-review
   receipt-review
   post-review-comment
   init-kit
