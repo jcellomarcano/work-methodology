@@ -89,10 +89,10 @@ flowchart LR
 <!-- kit-status:start -->
 | Kit status (`03-tools/bin/kit-status.sh --write`, never by hand) | Value | Tag |
 |---|---|---|
-| measured_at | `5d054ec`, dirty: no | [Measured] |
-| code_fingerprint | `sha256:cda1da050bfe5169` over 351 files (roles, skills, tools, tests) | [Measured] |
-| structure | 12 agents, 18 skills (18 installed), 34 MCP tools, 13 Claude hooks, 1857 test cases | [Measured] |
-| kit suite | OK: ran 1857, failures 0, errors 0, skipped 5, expected failures 2 | [Tested] |
+| measured_at | `763bee2`, dirty: no | [Measured] |
+| code_fingerprint | `sha256:f91de5106e70d06c` over 351 files (roles, skills, tools, tests) | [Measured] |
+| structure | 12 agents, 18 skills (18 installed), 34 MCP tools, 13 Claude hooks, 1858 test cases | [Measured] |
+| kit suite | OK: ran 1858, failures 0, errors 0, skipped 5, expected failures 2 | [Tested] |
 | docs caps | 0 offenders, 0 missing (`config/docs-caps.json` over this checkout) | [Measured] |
 | init on a Gradle/Kotlin fixture | doctor PASS, kit_installed true, smoke PASS, loop_ran true, ready_for_benchmark true; 25 pending human steps | [Tested] |
 | init suggestions | 0 missing, 1 unknown of 6 suggested helpers (temp HOME) | [Measured, this machine] |
