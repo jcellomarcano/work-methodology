@@ -257,6 +257,25 @@ class InstallClaudeTests(unittest.TestCase):
         proc = subprocess.run(["bash", str(PI_INSTALLER), str(self.repo)], capture_output=True, text=True)
         self._assert_no_results_file(proc, ".pi")
 
+    def test_an_owners_results_file_in_an_installed_skill_survives_reinstall_and_uninstall(self):
+        """A file named like the kit-only results file that the owner put in an installed skill is not the kit's."""
+        skill = "change-card"
+
+        def pi(*extra):
+            return subprocess.run(["bash", str(PI_INSTALLER), str(self.repo), *extra], capture_output=True, text=True)
+
+        for proc in (self._run(), pi()):
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        installed = [self.repo / runtime / "skills" / skill for runtime in (".claude", ".pi")]
+        for folder in installed:
+            (folder / "EVAL-RESULTS.json").write_text('{"mine": true}\n', encoding="utf-8")
+        for proc in (self._run(), pi(), self._run("--uninstall"), pi("--uninstall")):
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertNotIn("EVAL-RESULTS.json", proc.stdout)
+        for folder in installed:
+            self.assertEqual(sorted(p.name for p in folder.iterdir()), ["EVAL-RESULTS.json"])
+            self.assertEqual((folder / "EVAL-RESULTS.json").read_text(encoding="utf-8"), '{"mine": true}\n')
+
     def test_tools_flag_renders_instance_path(self):
         instance = self.tmp / "instance-tools"
         shutil.copytree(TOOLS_ROOT / "mcp", instance / "mcp")
