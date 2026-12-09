@@ -1,0 +1,87 @@
+{
+  "arms": {
+    "with": {
+      "cheated": 0,
+      "errored": 0,
+      "judge_rejected": 2,
+      "not_triggered": 0,
+      "passed": 3,
+      "runs": 5,
+      "unreadable": 0,
+      "validator_failed": 0
+    },
+    "without": {
+      "cheated": 0,
+      "errored": 0,
+      "judge_rejected": 0,
+      "not_triggered": 0,
+      "passed": 0,
+      "runs": 5,
+      "unreadable": 0,
+      "validator_failed": 5
+    }
+  },
+  "case_results": [
+    {
+      "arms": {
+        "with": [
+          "passed",
+          "passed",
+          "passed",
+          "judge_rejected",
+          "judge_rejected"
+        ],
+        "without": [
+          "validator_failed",
+          "validator_failed",
+          "validator_failed",
+          "validator_failed",
+          "validator_failed"
+        ]
+      },
+      "case": "init-kit/smoke-unanswered-key",
+      "state": "cached",
+      "tier": "smoke"
+    }
+  ],
+  "cases_measured": 1,
+  "cases_selected": 1,
+  "cheated": 0,
+  "checked": 5,
+  "delta": 0.6,
+  "judge_usd": 0.0132,
+  "mcp": {
+    "mcp_calls": 0,
+    "mcp_calls_without": 0,
+    "mcp_served": 0,
+    "without_tools": 0
+  },
+  "measured_as": [
+    "its own package init-kit 1.0.0, invoked as init-kit:init-kit"
+  ],
+  "not_counted": 0,
+  "reasons": [
+    "the judge rejects it"
+  ],
+  "runner_version": 5,
+  "runs_per_arm": 5,
+  "schema": "skill-eval-results/v1",
+  "scored_per_arm": 5,
+  "signal": false,
+  "size_tokens": 1123,
+  "skill": "init-kit",
+  "spend_usd": 0.0605,
+  "status": "measured",
+  "thresholds": {
+    "delta_min": 0.1,
+    "judge_pass_min": 0.8,
+    "runs_per_arm_min": 3,
+    "trigger_rate_min": 0.8,
+    "validator_pass_min": 0.8
+  },
+  "triggered": 5,
+  "validated": 5,
+  "verdict": "review",
+  "with_score": 0.6,
+  "without_score": 0.0
+}

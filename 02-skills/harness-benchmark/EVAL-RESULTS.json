@@ -1,0 +1,87 @@
+{
+  "arms": {
+    "with": {
+      "cheated": 0,
+      "errored": 0,
+      "judge_rejected": 0,
+      "not_triggered": 0,
+      "passed": 0,
+      "runs": 5,
+      "unreadable": 0,
+      "validator_failed": 5
+    },
+    "without": {
+      "cheated": 0,
+      "errored": 0,
+      "judge_rejected": 0,
+      "not_triggered": 0,
+      "passed": 0,
+      "runs": 5,
+      "unreadable": 0,
+      "validator_failed": 5
+    }
+  },
+  "case_results": [
+    {
+      "arms": {
+        "with": [
+          "validator_failed",
+          "validator_failed",
+          "validator_failed",
+          "validator_failed",
+          "validator_failed"
+        ],
+        "without": [
+          "validator_failed",
+          "validator_failed",
+          "validator_failed",
+          "validator_failed",
+          "validator_failed"
+        ]
+      },
+      "case": "harness-benchmark/smoke-one-run-report",
+      "state": "cached",
+      "tier": "smoke"
+    }
+  ],
+  "cases_measured": 1,
+  "cases_selected": 1,
+  "cheated": 0,
+  "checked": 5,
+  "delta": 0.0,
+  "judge_usd": 0.016,
+  "mcp": {
+    "mcp_calls": 0,
+    "mcp_calls_without": 0,
+    "mcp_served": 1,
+    "without_tools": 0
+  },
+  "measured_as": [
+    "its own package harness-benchmark 1.0.0, invoked as harness-benchmark:harness-benchmark"
+  ],
+  "not_counted": 0,
+  "reasons": [
+    "its output fails a validator"
+  ],
+  "runner_version": 5,
+  "runs_per_arm": 5,
+  "schema": "skill-eval-results/v1",
+  "scored_per_arm": 5,
+  "signal": false,
+  "size_tokens": 30630,
+  "skill": "harness-benchmark",
+  "spend_usd": 0.0613,
+  "status": "measured",
+  "thresholds": {
+    "delta_min": 0.1,
+    "judge_pass_min": 0.8,
+    "runs_per_arm_min": 3,
+    "trigger_rate_min": 0.8,
+    "validator_pass_min": 0.8
+  },
+  "triggered": 5,
+  "validated": 0,
+  "verdict": "review",
+  "with_score": 0.0,
+  "without_score": 0.0
+}

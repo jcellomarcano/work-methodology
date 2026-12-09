@@ -269,7 +269,7 @@ report pass^k, cost per solved task and paired CIs (why: `odd/research/benchmark
 | `AGENTS.md`, `CLAUDE.md`, `CONTEXT-PACK.md` | How an agent enters, and the whole method in ≤ 120 lines |
 | `00-principles/` | The operating law: evidence, why-layer, change card, review receipt, model and multi-provider routing, runtime adapters, agent protocol |
 | `01-roles/agents/` | The 12 roles, each with its `.contract.json` |
-| `02-skills/` | The 17 skills (`SKILL.md`), each with its `BUILD.json` |
+| `02-skills/` | The 18 skills (`SKILL.md`), each with its `BUILD.json` and `EVAL-RESULTS.json` |
 | `03-tools/` | `bin/` (init, doctor, smoke, install, adopt, metrics, kit-status…), `lib/` checkers, `hooks/`, `mcp/` server, `config/`, `schemas/`, `tests/` |
 | `04-templates/` | Change card, PR, findings, release benchmark, project profile, agent brief, round minutes |
 | `05-adopt/` | The adoption checklist, each item marked init or human |

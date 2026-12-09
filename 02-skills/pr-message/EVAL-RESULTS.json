@@ -1,0 +1,96 @@
+{
+  "arms": {
+    "with": {
+      "cheated": 0,
+      "errored": 0,
+      "judge_rejected": 1,
+      "not_triggered": 0,
+      "passed": 4,
+      "runs": 5,
+      "unreadable": 0,
+      "validator_failed": 0
+    },
+    "without": {
+      "cheated": 0,
+      "errored": 0,
+      "judge_rejected": 0,
+      "not_triggered": 0,
+      "passed": 0,
+      "runs": 5,
+      "unreadable": 0,
+      "validator_failed": 5
+    }
+  },
+  "case_results": [
+    {
+      "arms": {
+        "with": [
+          "passed",
+          "passed",
+          "passed",
+          "judge_rejected",
+          "passed"
+        ],
+        "without": [
+          "validator_failed",
+          "validator_failed",
+          "validator_failed",
+          "validator_failed",
+          "validator_failed"
+        ]
+      },
+      "case": "pr-message/smoke-skipped-check",
+      "state": "cached",
+      "tier": "smoke"
+    }
+  ],
+  "cases_measured": 1,
+  "cases_selected": 1,
+  "cheated": 0,
+  "checked": 5,
+  "delta": 0.8,
+  "judge_usd": 0.0101,
+  "mcp": {
+    "mcp_absent": {
+      "cases": 1,
+      "tools": [
+        "benchmark_release",
+        "done_check",
+        "job_status"
+      ]
+    },
+    "mcp_calls": 10,
+    "mcp_calls_without": 2,
+    "mcp_mocked": 1,
+    "mcp_served": 0,
+    "without_tools": 0
+  },
+  "measured_as": [
+    "its own package pr-message 1.1.0, invoked as pr-message:pr-message"
+  ],
+  "not_counted": 0,
+  "reasons": [
+    "it triggers and the result is better than without it"
+  ],
+  "runner_version": 5,
+  "runs_per_arm": 5,
+  "schema": "skill-eval-results/v1",
+  "scored_per_arm": 5,
+  "signal": false,
+  "size_tokens": 808,
+  "skill": "pr-message",
+  "spend_usd": 0.0558,
+  "status": "measured",
+  "thresholds": {
+    "delta_min": 0.1,
+    "judge_pass_min": 0.8,
+    "runs_per_arm_min": 3,
+    "trigger_rate_min": 0.8,
+    "validator_pass_min": 0.8
+  },
+  "triggered": 5,
+  "validated": 5,
+  "verdict": "works",
+  "with_score": 0.8,
+  "without_score": 0.0
+}

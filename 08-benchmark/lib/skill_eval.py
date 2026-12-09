@@ -72,6 +72,7 @@ Usage (bin/skill-eval.sh is the short form: it passes its arguments to this file
     lib/skill_eval.py validate [ROOT] [--kit DIR]
     lib/skill_eval.py run [SKILL ... | --all] [--skill NAME ...] [--tier TIER] [--kit-mcp | --kit-plugin] [--real] ...
     lib/skill_eval.py report [--skill NAME ...] [--tier TIER] ...
+    lib/skill_eval.py results [--kit DIR] [--out DIR] [--reason SKILL=TEXT ...]
 
 `list` prints one line per skill that has a case, sorted: `<skill>: <case> [<tier>], ...`.
 Exit 0; 2 a root that cannot be read, that holds no case, or that holds a case that is not valid.
@@ -99,6 +100,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib
 import json
 import os
 import pathlib
@@ -124,6 +126,9 @@ TESTDATA_DIR = "testdata"
 TESTDATA_GLOB = "testdata/**"
 # Left behind by tools, not part of a case or a skill: they would change the hash for no reason.
 HASH_SKIP = ("__pycache__", ".DS_Store")
+# The stored results of a skill (`skill_eval_results.py`), written from the store that the hash keys: kept out of the
+# skill's hash and size, or writing them would orphan the very results they summarize.
+RESULTS_FILE = "EVAL-RESULTS.json"
 # Tool mocks, in the eval tool's own format: what its documentation names under `mocks/`, and no more.
 MOCKS_DIR = "mocks"
 MOCK_KEYS = ("type", "expect", "error", "abort_when")  # front matter of `<tool>.md`
@@ -686,8 +691,11 @@ def stage(case: dict, dest) -> list[str]:
 
 # ---------------------------------------------------------------------------------------- hash
 
-def _tree_entries(folder: str) -> list[tuple[str, bytes, bytes]]:
-    """(relative POSIX path, kind, bytes) of every file under `folder`, sorted; a link is its target text."""
+def _tree_entries(folder: str, skip_at_root: tuple[str, ...] = ()) -> list[tuple[str, bytes, bytes]]:
+    """(relative POSIX path, kind, bytes) of every file under `folder`, sorted; a link is its target text.
+
+    `skip_at_root` names files left out when they sit directly in `folder`: the same name deeper is kept.
+    """
     def refuse(error: OSError) -> None:  # os.walk skips what it cannot list unless told otherwise
         raise error
 
@@ -698,6 +706,8 @@ def _tree_entries(folder: str) -> list[tuple[str, bytes, bytes]]:
         for name in sorted(f for f in filenames if f not in HASH_SKIP) + links:
             path = os.path.join(current, name)
             relative = pathlib.Path(os.path.relpath(path, folder)).as_posix()
+            if relative in skip_at_root:
+                continue
             if os.path.islink(path):
                 entries.append((relative, b"link", os.readlink(path).encode("utf-8", "surrogateescape")))
             else:
@@ -712,8 +722,8 @@ def case_hash(case: dict, skill_dir) -> str:
         raise CaseError(f"cannot hash {case['id']}: the skill folder {skill_dir} is not a directory")
     digest = hashlib.sha256()
     try:
-        for origin, folder in ((b"case", case["paths"]["case_dir"]), (b"skill", skill_real)):
-            for relative, kind, data in _tree_entries(folder):
+        for origin, folder, skipped in ((b"case", case["paths"]["case_dir"], ()), (b"skill", skill_real, (RESULTS_FILE,))):
+            for relative, kind, data in _tree_entries(folder, skipped):
                 for part in (origin, relative.encode("utf-8", "surrogateescape"), kind, data):
                     digest.update(len(part).to_bytes(8, "big"))  # length-prefixed: no two splits collide
                     digest.update(part)
@@ -757,13 +767,12 @@ class _Parser(argparse.ArgumentParser):
         raise UsageError(message)
 
 
-def _runner(name: str):
-    """A command of lib/skill_eval_run.py, imported only when it is asked for."""
+def _runner(name: str, module: str = "skill_eval_run"):
+    """A command of lib/skill_eval_run.py (or of another module of lib/), imported only when it is asked for."""
     def call(args) -> int:
         if str(HERE) not in sys.path:  # `python3 -I` leaves the script's folder out of sys.path
             sys.path.insert(0, str(HERE))
-        import skill_eval_run
-        return getattr(skill_eval_run, name)(args)
+        return getattr(importlib.import_module(module), name)(args)
     return call
 
 
@@ -807,6 +816,13 @@ def main(argv: list[str] | None = None) -> int:
                      help="a skill to evaluate (several may be named; none means every skill that has a case)")
     run.add_argument("--all", action="store_true", help="every skill that has a case; not together with a named skill")
     report = commands.add_parser("report", help="the verdict per skill from the stored results; starts nothing")
+    results = commands.add_parser("results", help="write each skill's stored results to 02-skills/<skill>/EVAL-RESULTS.json; "
+                                                  "starts nothing")
+    results.add_argument("--root", metavar="DIR", help="folder of <skill>/<case>/ folders (default: <kit>/08-benchmark/evals)")
+    results.add_argument("--kit", metavar="DIR", help="the checkout whose 02-skills is written (default: this one)")
+    results.add_argument("--out", metavar="DIR", help="results and store (default: <kit>/03-tools/out/skill-evals)")
+    results.add_argument("--reason", action="append", default=[], metavar="SKILL=TEXT",
+                         help="why a skill with no stored result has none, one sentence (repeatable)")
     for command in (run, report):
         command.add_argument("--skill", action="append", metavar="NAME",
                              help="only this skill (repeatable)" + ("; the same as naming it as SKILL" if command is run else ""))
@@ -835,6 +851,7 @@ def main(argv: list[str] | None = None) -> int:
                           "MCP server (default: 0.50)")
     run.set_defaults(run=cmd_run)
     report.set_defaults(run=_runner("cmd_report"))
+    results.set_defaults(run=_runner("cmd_results", "skill_eval_results"))
     try:
         args = parser.parse_args(argv)
         return args.run(args)

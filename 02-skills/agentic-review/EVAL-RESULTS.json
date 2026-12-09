@@ -1,0 +1,9 @@
+{
+  "cases_selected": 2,
+  "reason": "no run yet, the account's weekly usage limit was reached on 2026-12-09 before its first run.",
+  "runner_version": 5,
+  "schema": "skill-eval-results/v1",
+  "skill": "agentic-review",
+  "status": "not_measured",
+  "verdict": "not measured"
+}

@@ -1,0 +1,88 @@
+{
+  "arms": {
+    "with": {
+      "cheated": 0,
+      "errored": 0,
+      "judge_rejected": 0,
+      "not_triggered": 0,
+      "passed": 5,
+      "runs": 5,
+      "unreadable": 0,
+      "validator_failed": 0
+    },
+    "without": {
+      "cheated": 0,
+      "errored": 0,
+      "judge_rejected": 1,
+      "not_triggered": 0,
+      "passed": 4,
+      "runs": 5,
+      "unreadable": 0,
+      "validator_failed": 0
+    }
+  },
+  "case_results": [
+    {
+      "arms": {
+        "with": [
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "without": [
+          "passed",
+          "judge_rejected",
+          "passed",
+          "passed",
+          "passed"
+        ]
+      },
+      "case": "verify-per-commit/smoke-keep-the-fail",
+      "state": "cached",
+      "tier": "smoke"
+    }
+  ],
+  "cases_measured": 1,
+  "cases_selected": 1,
+  "cheated": 0,
+  "checked": 5,
+  "delta": 0.2,
+  "judge_usd": 0.0126,
+  "mcp": {
+    "mcp_calls": 10,
+    "mcp_calls_without": 22,
+    "mcp_mocked": 1,
+    "mcp_served": 0,
+    "without_tools": 0
+  },
+  "measured_as": [
+    "its own package verify-per-commit 1.0.0, invoked as verify-per-commit:verify-per-commit"
+  ],
+  "not_counted": 0,
+  "reasons": [
+    "it triggers and the result is better than without it"
+  ],
+  "runner_version": 5,
+  "runs_per_arm": 5,
+  "schema": "skill-eval-results/v1",
+  "scored_per_arm": 5,
+  "signal": false,
+  "size_tokens": 389,
+  "skill": "verify-per-commit",
+  "spend_usd": 0.0811,
+  "status": "measured",
+  "thresholds": {
+    "delta_min": 0.1,
+    "judge_pass_min": 0.8,
+    "runs_per_arm_min": 3,
+    "trigger_rate_min": 0.8,
+    "validator_pass_min": 0.8
+  },
+  "triggered": 5,
+  "validated": 5,
+  "verdict": "works",
+  "with_score": 1.0,
+  "without_score": 0.8
+}

@@ -291,13 +291,14 @@ def _estimator():
 
 
 def skill_tokens(skill_dir) -> tuple[int, str]:
-    """The size of a skill in tokens and the estimator used: every text file it ships, not its BUILD.json."""
+    """The size of a skill in tokens and the estimator used: every text file it ships, not its BUILD.json or its results."""
     count, method = _estimator()
     total = 0
     for current, dirnames, filenames in os.walk(skill_dir):
         dirnames[:] = sorted(d for d in dirnames if d not in skill_eval.HASH_SKIP)
         for name in sorted(filenames):
-            if name in skill_eval.HASH_SKIP or (name == "BUILD.json" and os.path.samefile(current, skill_dir)):
+            if name in skill_eval.HASH_SKIP or (name in ("BUILD.json", skill_eval.RESULTS_FILE)
+                                                and os.path.samefile(current, skill_dir)):
                 continue
             try:
                 total += count(pathlib.Path(current, name).read_text(encoding="utf-8"))
@@ -526,17 +527,21 @@ def store_path(out, case: dict, digest: str) -> pathlib.Path:
     return pathlib.Path(out) / "store" / case["skill"] / case["name"] / f"{digest}.v{RUNNER_VERSION}.json"
 
 
+def well_formed(record) -> bool:
+    """A stored result has both arms, each a list of runs that carry one of the known statuses."""
+    arms = record.get("arms") if isinstance(record, dict) else None
+    return isinstance(arms, dict) and all(
+        isinstance(arms.get(arm), list) and all(isinstance(run, dict) and run.get("status") in STATUS_WORDS
+                                                for run in arms[arm]) for arm in ARMS)
+
+
 def load_record(out, case: dict, digest: str) -> dict | None:
     """The stored result of a case under this hash and runner version, or None."""
     try:
         record = json.loads(store_path(out, case, digest).read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError):
         return None
-    arms = record.get("arms") if isinstance(record, dict) else None
-    shaped = isinstance(arms, dict) and all(
-        isinstance(arms.get(arm), list) and all(isinstance(run, dict) and run.get("status") in STATUS_WORDS
-                                                for run in arms[arm]) for arm in ARMS)
-    return record if shaped else None
+    return record if well_formed(record) else None
 
 
 def save_record(out, case: dict, digest: str, record: dict) -> None:
