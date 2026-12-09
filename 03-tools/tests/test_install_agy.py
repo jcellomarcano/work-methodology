@@ -122,8 +122,9 @@ class InstallAgyTests(unittest.TestCase):
             with self.subTest(role=role.name):
                 self.assertEqual((self.plugin / "agents" / role.name).read_text(encoding="utf-8"), want)
         for skill in _skills():
-            # BUILD.json is the kit's build declaration of the skill, not one of its files
-            for src in sorted(p for p in (SKILLS_SRC / skill).iterdir() if p.is_file() and p.name != "BUILD.json"):
+            # BUILD.json and EVAL-RESULTS.json are the kit's build declaration and stored eval results, not skill files
+            kit_only = {"BUILD.json", "EVAL-RESULTS.json"}
+            for src in sorted(p for p in (SKILLS_SRC / skill).iterdir() if p.is_file() and p.name not in kit_only):
                 data = src.read_bytes()
                 with self.subTest(skill=skill, file=src.name):
                     self.assertEqual((self.plugin / "skills" / skill / src.name).read_bytes(),
@@ -136,6 +137,17 @@ class InstallAgyTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertNotIn("BUILD.json", proc.stdout)
         self.assertEqual([path for path in self._files() if path.endswith("BUILD.json")], [])
+        # negative control: the skill itself is in the plugin as before
+        self.assertEqual((self.plugin / "skills" / skill / "SKILL.md").read_bytes(),
+                         (SKILLS_SRC / skill / "SKILL.md").read_bytes())
+
+    def test_a_results_file_never_enters_the_plugin(self):
+        skill = "change-card"
+        self.assertTrue((SKILLS_SRC / skill / "EVAL-RESULTS.json").is_file())
+        proc = self._run()
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertNotIn("EVAL-RESULTS.json", proc.stdout)
+        self.assertEqual([path for path in self._files() if path.endswith("EVAL-RESULTS.json")], [])
         # negative control: the skill itself is in the plugin as before
         self.assertEqual((self.plugin / "skills" / skill / "SKILL.md").read_bytes(),
                          (SKILLS_SRC / skill / "SKILL.md").read_bytes())

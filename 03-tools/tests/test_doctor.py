@@ -686,6 +686,11 @@ class AbsentSkillFilesTests(unittest.TestCase):
         (self.installed / "BUILD.json").write_text("{}\n", encoding="utf-8")
         self.assertEqual(self.check()["status"], "PASS", self.check())
 
+    def test_an_owners_results_file_is_not_a_kit_file_left_behind(self):
+        self.assertTrue((TOOLS_ROOT.parent / "02-skills" / "change-card" / "EVAL-RESULTS.json").is_file())
+        (self.installed / "EVAL-RESULTS.json").write_text("{}\n", encoding="utf-8")
+        self.assertEqual(self.check()["status"], "PASS", self.check())
+
     def test_an_installed_skill_file_is_still_reported(self):  # previous behavior of --absent
         (self.installed / "BUILD.json").write_text("{}\n", encoding="utf-8")
         (self.installed / "SKILL.md").write_text("left behind\n", encoding="utf-8")

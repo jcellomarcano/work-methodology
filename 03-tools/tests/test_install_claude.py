@@ -240,6 +240,23 @@ class InstallClaudeTests(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in folder.iterdir()), ["BUILD.json"])
             self.assertEqual((folder / "BUILD.json").read_text(encoding="utf-8"), '{"mine": true}\n')
 
+    def _assert_no_results_file(self, proc, runtime):
+        """02-skills/<skill>/EVAL-RESULTS.json holds the stored eval results of a skill: kit-only, like BUILD.json."""
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertTrue((SKILLS_SRC / "change-card" / "EVAL-RESULTS.json").is_file())
+        self.assertNotIn("EVAL-RESULTS.json", proc.stdout)
+        found = sorted(p.relative_to(self.repo).as_posix() for p in (self.repo / runtime).rglob("EVAL-RESULTS.json"))
+        self.assertEqual(found, [])
+        # negative control: the skill itself is installed
+        self.assertTrue((self.repo / runtime / "skills" / "change-card" / "SKILL.md").is_file())
+
+    def test_claude_installer_never_installs_a_results_file(self):
+        self._assert_no_results_file(self._run(), ".claude")
+
+    def test_pi_installer_never_installs_a_results_file(self):
+        proc = subprocess.run(["bash", str(PI_INSTALLER), str(self.repo)], capture_output=True, text=True)
+        self._assert_no_results_file(proc, ".pi")
+
     def test_tools_flag_renders_instance_path(self):
         instance = self.tmp / "instance-tools"
         shutil.copytree(TOOLS_ROOT / "mcp", instance / "mcp")
@@ -314,12 +331,13 @@ class InstallPiTests(unittest.TestCase):
         for entry in ("*.log", ".mcp.json", ".pi/agents", ".pi/mcp.json"):
             self.assertIn(entry, lines)
 
-    def test_the_build_file_is_named_once_in_the_pi_installer(self):  # R2-build-file-literal-duplicated
+    def test_the_kit_only_files_are_named_once_in_the_pi_installer(self):  # R2-build-file-literal-duplicated
         code = [line for line in PI_INSTALLER.read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("#")]
-        named = [line for line in code if "BUILD.json" in line]
-        self.assertEqual(named, ['BUILD_FILE="BUILD.json"'])
-        # the install loop and the uninstall loop both skip the file through that one name
-        self.assertEqual(len([line for line in code if '= "$BUILD_FILE" ] && continue' in line]), 2, code)
+        named = [line for line in code if "BUILD.json" in line or "EVAL-RESULTS.json" in line]
+        self.assertEqual(len(named), 1, named)
+        self.assertIn("BUILD.json|EVAL-RESULTS.json", named[0])
+        # the install loop and the uninstall loop both skip them through that one function
+        self.assertEqual(len([line for line in code if 'is_kit_only_file "$(basename "$f")" && continue' in line]), 2, code)
 
     def test_pi_gets_the_whole_mcp_server_and_is_told_what_pi_needs(self):
         proc = self._run()

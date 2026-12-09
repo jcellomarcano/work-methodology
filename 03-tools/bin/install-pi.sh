@@ -82,9 +82,11 @@ if [ "${#SKILLS[@]}" -eq 0 ]; then
 fi
 
 EXCLUDE_ENTRIES=(".mcp.json" ".pi/agents" ".pi/skills" ".pi/extensions/metodo-hooks.ts" ".pi/mcp.json")
-# 02-skills/<skill>/BUILD.json declares how the kit builds and tests the skill
-# (bin/skill-build.sh). It is not a skill file: never copied, compared or removed.
-BUILD_FILE="BUILD.json"
+# Kit-only files of a skill folder. 02-skills/<skill>/BUILD.json declares how the
+# kit builds and tests the skill (bin/skill-build.sh); EVAL-RESULTS.json holds
+# its stored eval results (08-benchmark/bin/skill-eval.sh results). Neither is a
+# skill file: never copied, compared or removed.
+is_kit_only_file() { case "$1" in BUILD.json|EVAL-RESULTS.json) return 0 ;; esac; return 1; }
 
 if [ "$UNINSTALL" = "1" ]; then
   echo "== removing the kit's additions from $REPO (pi) =="
@@ -156,7 +158,7 @@ PY
     [ -d "$src_dir" ] || continue
     if [ ! -d "$dst_dir" ]; then item . "$(rel "$dst_dir")/" "not found"; continue; fi
     for f in "$src_dir"/*; do
-      [ "$(basename "$f")" = "$BUILD_FILE" ] && continue
+      is_kit_only_file "$(basename "$f")" && continue
       dst="$dst_dir/$(basename "$f")"
       { [ -e "$dst" ] || [ -L "$dst" ]; } || continue
       cands=(); i=0
@@ -274,7 +276,7 @@ for skill in "${SKILLS[@]}"; do
   dst_dir="$SKILLS_DST/$skill"
   mkdir -p "$dst_dir"
   for f in "$src_dir"/*; do
-    [ "$(basename "$f")" = "$BUILD_FILE" ] && continue
+    is_kit_only_file "$(basename "$f")" && continue
     # A skill file that calls a kit script carries __TOOLS_DEFAULT__, rendered
     # to the tools root like the agents; the rest are copied byte for byte.
     if grep -q "__TOOLS_DEFAULT__" "$f" 2>/dev/null; then
