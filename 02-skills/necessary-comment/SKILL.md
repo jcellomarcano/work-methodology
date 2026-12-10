@@ -1,6 +1,6 @@
 ---
 name: necessary-comment
-description: "Runs every new diff comment through comment_gate.py and generic-comment-gate: a comment exists only if it states a short, plain why (ISO 24495-code). Use it after each proposer and the mechanic, before the adversarial round."
+description: "Comment gate for new diff comments: comment_gate.py and generic-comment-gate keep only a short plain why (ISO 24495-code) and route each verdict to the mechanic or judge. Use it after each proposer or mechanic, before the adversarial round."
 version: 1.0.0
 triggers:
   - necessary comment

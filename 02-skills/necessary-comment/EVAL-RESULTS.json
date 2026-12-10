@@ -1,94 +1,9 @@
 {
-  "arms": {
-    "with": {
-      "cheated": 0,
-      "errored": 0,
-      "judge_rejected": 0,
-      "not_triggered": 2,
-      "passed": 3,
-      "runs": 5,
-      "unreadable": 0,
-      "validator_failed": 0
-    },
-    "without": {
-      "cheated": 0,
-      "errored": 0,
-      "judge_rejected": 0,
-      "not_triggered": 0,
-      "passed": 0,
-      "runs": 5,
-      "unreadable": 0,
-      "validator_failed": 5
-    }
-  },
-  "case_results": [
-    {
-      "arms": {
-        "with": [
-          "passed",
-          "passed",
-          "passed",
-          "not_triggered",
-          "not_triggered"
-        ],
-        "without": [
-          "validator_failed",
-          "validator_failed",
-          "validator_failed",
-          "validator_failed",
-          "validator_failed"
-        ]
-      },
-      "case": "necessary-comment/smoke-verdict-routing",
-      "state": "cached",
-      "tier": "smoke"
-    }
-  ],
-  "cases_measured": 1,
   "cases_selected": 1,
-  "cheated": 0,
-  "checked": 5,
-  "delta": 1.0,
-  "judge_usd": 0.0131,
-  "mcp": {
-    "mcp_absent": {
-      "cases": 1,
-      "tools": [
-        "comment_gate_verify"
-      ]
-    },
-    "mcp_calls": 5,
-    "mcp_calls_without": 5,
-    "mcp_mocked": 1,
-    "mcp_served": 0,
-    "without_tools": 0
-  },
-  "measured_as": [
-    "its own package necessary-comment 1.0.0, invoked as necessary-comment:necessary-comment"
-  ],
-  "not_counted": 0,
-  "reasons": [
-    "it does not trigger when it should (look at the description)"
-  ],
+  "reason": "its description changed on 2026-12-10 and it has not run since; the account's weekly usage limit blocks a run until 2026-12-11",
   "runner_version": 5,
-  "runs_per_arm": 5,
   "schema": "skill-eval-results/v1",
-  "scored_per_arm": 5,
-  "signal": false,
-  "size_tokens": 688,
   "skill": "necessary-comment",
-  "spend_usd": 0.0743,
-  "status": "measured",
-  "thresholds": {
-    "delta_min": 0.1,
-    "judge_pass_min": 0.8,
-    "runs_per_arm_min": 3,
-    "trigger_rate_min": 0.8,
-    "validator_pass_min": 0.8
-  },
-  "triggered": 3,
-  "validated": 3,
-  "verdict": "review",
-  "with_score": 1.0,
-  "without_score": 0.0
+  "status": "not_measured",
+  "verdict": "not measured"
 }

@@ -1,6 +1,6 @@
 ---
 name: adversarial-round
-description: Runs the challenger and the blind-spot adversary on the same claims with the same facts (domain_invariants + dep_boundaries), each with its own lens. Use it when a change card or claims map is ready to attack, before the judge rules.
+description: "Runs or closes the adversarial round on a change card or claims map: challenger and blind-spot adversary on the same facts, then its status (OK, INCOMPLETE, pending judge). Use it to attack a card or close a round before the judge rules."
 version: 1.0.0
 triggers:
   - adversarial round

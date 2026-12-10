@@ -1,6 +1,6 @@
 ---
 name: post-review-comment
-description: Publishes a linted review comment on a PR, one bullet per tag, via review_comment_post.py, dry-run first. Use it right after review-comment gets a lint PASS, never before.
+description: "Renders a linted review comment into the form posted on a PR (one bullet per tag) and publishes it via review_comment_post.py, dry run first. Use it to preview or to post a comment right after review-comment gets a lint PASS, never before."
 version: 1.0.0
 triggers:
   - publish the comment

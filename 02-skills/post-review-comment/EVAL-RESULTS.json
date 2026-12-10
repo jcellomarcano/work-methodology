@@ -1,88 +1,9 @@
 {
-  "arms": {
-    "with": {
-      "cheated": 0,
-      "errored": 0,
-      "judge_rejected": 0,
-      "not_triggered": 2,
-      "passed": 0,
-      "runs": 5,
-      "unreadable": 0,
-      "validator_failed": 3
-    },
-    "without": {
-      "cheated": 0,
-      "errored": 0,
-      "judge_rejected": 0,
-      "not_triggered": 0,
-      "passed": 0,
-      "runs": 5,
-      "unreadable": 0,
-      "validator_failed": 5
-    }
-  },
-  "case_results": [
-    {
-      "arms": {
-        "with": [
-          "validator_failed",
-          "not_triggered",
-          "validator_failed",
-          "not_triggered",
-          "validator_failed"
-        ],
-        "without": [
-          "validator_failed",
-          "validator_failed",
-          "validator_failed",
-          "validator_failed",
-          "validator_failed"
-        ]
-      },
-      "case": "post-review-comment/smoke-render",
-      "state": "cached",
-      "tier": "smoke"
-    }
-  ],
-  "cases_measured": 1,
   "cases_selected": 1,
-  "cheated": 0,
-  "checked": 5,
-  "delta": 0.0,
-  "judge_usd": 0.0039,
-  "mcp": {
-    "mcp_calls": 0,
-    "mcp_calls_without": 0,
-    "mcp_served": 0,
-    "without_tools": 0
-  },
-  "measured_as": [
-    "its own package post-review-comment 1.0.0, invoked as post-review-comment:post-review-comment"
-  ],
-  "not_counted": 0,
-  "reasons": [
-    "it does not trigger when it should (look at the description)",
-    "its output fails a validator"
-  ],
+  "reason": "its description changed on 2026-12-10 and it has not run since; the account's weekly usage limit blocks a run until 2026-12-11",
   "runner_version": 5,
-  "runs_per_arm": 5,
   "schema": "skill-eval-results/v1",
-  "scored_per_arm": 5,
-  "signal": false,
-  "size_tokens": 603,
   "skill": "post-review-comment",
-  "spend_usd": 0.0589,
-  "status": "measured",
-  "thresholds": {
-    "delta_min": 0.1,
-    "judge_pass_min": 0.8,
-    "runs_per_arm_min": 3,
-    "trigger_rate_min": 0.8,
-    "validator_pass_min": 0.8
-  },
-  "triggered": 3,
-  "validated": 0,
-  "verdict": "review",
-  "with_score": 0.0,
-  "without_score": 0.0
+  "status": "not_measured",
+  "verdict": "not measured"
 }
