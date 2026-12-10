@@ -1,6 +1,6 @@
 {
   "cases_selected": 1,
-  "reason": "its description changed on 2026-12-10 and it has not run since; the account's weekly usage limit blocks a run until 2026-12-11",
+  "reason": "Its description changed on 2026-12-10 and it has not run since; the account's weekly usage limit blocks a run until 2026-12-11.",
   "runner_version": 5,
   "schema": "skill-eval-results/v1",
   "skill": "receipt-review",

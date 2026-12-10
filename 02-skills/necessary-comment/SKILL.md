@@ -1,6 +1,6 @@
 ---
 name: necessary-comment
-description: "Comment gate for new diff comments: comment_gate.py and generic-comment-gate keep only a short plain why (ISO 24495-code) and route each verdict to the mechanic or judge. Use it after each proposer or mechanic, before the adversarial round."
+description: "Comment gate for new diff comments: comment_gate.py and generic-comment-gate keep only a short plain why (ISO 24495-code) and route each verdict to mechanic or judge. Use it after each proposer or mechanic, before the adversarial round."
 version: 1.0.0
 triggers:
   - necessary comment
