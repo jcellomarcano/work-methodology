@@ -2,7 +2,7 @@
 
 One command answers it per skill: `works`, `review` or `not measured`, with why. It runs fixed cases with and without the skill on Claude Code's `claude plugin eval` and scores them itself.
 
-All 18 skills have a BUILD and a case [Tested: `03-tools/bin/skill-build.sh test --all`]. At five runs per arm eight read `works`, nine `review`, and `agentic-review` has no run yet (sections 6, 7); the nine cases with mocks reran after they changed. The whole kit against plain Claude Code: [09-measurement.md](09-measurement.md). Tags as in `08-benchmark/METRICS.md`.
+All 18 skills have a BUILD and a case [Tested: `03-tools/bin/skill-build.sh test --all`]. At five runs per arm eight read `works` and ten `review` (sections 6, 7). The whole kit against plain Claude Code: [09-measurement.md](09-measurement.md). Tags as in `08-benchmark/METRICS.md`.
 
 ## 1. The two files you write
 
@@ -40,7 +40,7 @@ The zip is the plugin the eval runs: what is measured is what ships. `BUILD.json
 | `setup/` | files the run starts from |
 | `testdata/` | the answer key, never given to the run: a run that reads it is `cheated` |
 | `validators/` | scripts that compare the files the run left with `testdata/`; exit 0 passes |
-| `mocks/` | optional `mocks/metodo/<tool>.md`, the eval tool's own format: the real server's answer on the scenario's data, in both arms, no server. It fits only a tool whose answer does not depend on what the run changes; a declared tool with no mock is unavailable to a mocked run. Nine cases carry mocks |
+| `mocks/` | optional `mocks/metodo/<tool>.md`, the eval tool's own format: the real server's answer on the scenario's data, in both arms, no server. It fits only a tool whose answer does not depend on what the run changes; a declared tool with no mock is unavailable to a mocked run. Eleven cases carry mocks |
 
 To write one, copy `08-benchmark/evals/post-review-comment/smoke-render/`. Run its validator by hand on a wrong output first: a case that cannot fail measures nothing.
 
@@ -82,8 +82,9 @@ A run passes three scorers in order: the skill was invoked, the validators pass,
 |---|---|---|
 | 17 skills, five per arm, before the mocks | 1.42 | 7 `works`, 10 `review` |
 | run 10: the nine cases with mocks, five per arm | 0.64 | with the eight stored: 8 `works`; 9 `review`: 3 do not always trigger, 5 trigger and fail, 1 does no better than without |
+| run 11: five skills after their descriptions changed, five per arm | 0.59 | 8 `works`; 10 `review`: 3 do not always trigger, 6 trigger and fail, 1 does no better |
 
-Source: the `spend:` lines, 2026-11-24, in `odd/research/skill-evals-bench-2026-11/`, whose README has the table per skill [Tested]. One run per arm cost USD 0.007 to 0.013.
+Source: the `spend:` lines, 2026-11-24, in `odd/research/skill-evals-bench-2026-11/`, whose README has the table per skill [Tested]; run 11, 2026-12-11, in `odd/tasks/skill-trigger-descriptions.md`. One run per arm cost USD 0.007 to 0.013.
 
 The eval tool publishes its HTML report to claude.ai by default. The kit passes `--no-publish` on every command line; a test fails without it [Tested: `08-benchmark/tests/test_skill_eval_run.py`]. Never call `claude plugin eval` by hand without it. Each run is a session on your credential; results stay in the tools folder's `out/skill-evals/`.
 
@@ -91,10 +92,9 @@ The eval tool publishes its HTML report to claude.ai by default. The kit passes 
 
 | Gap | State | Tag |
 |---|---|---|
-| A run of `agentic-review` | none: the weekly usage limit was reached on 2026-12-09 first | Measured |
-| A verdict beyond one case | every skill but `agentic-review` (two, unrun) has one, on one model, `haiku` | Measured |
+| A verdict beyond one case | every skill but `agentic-review` (two) has one, on one model, `haiku` | Measured |
 | A steady verdict at three runs | 0.8 needs three of three, so one judge vote flips it; five held for `change-card` | Tested |
-| Live tool calls and role agents | nine cases begin at the skill's first step through mocks; nine carry none: `change-card` and `human-reply` (the tool reruns on the file the run rewrites), `adversarial-round` (the answer differs per document), `benchmark-release` (its arguments are the measure), `harness-benchmark` (it starts with its own script), `human-review`, `init-kit`, `post-review-comment` (no kit tool in their text), `agentic-review` (its cases begin at the judge's rulings). Role agents are still not exercised | Tested |
+| Live tool calls and role agents | eleven cases begin at the skill's first step through mocks; eight carry none: `change-card` and `human-reply` (the tool reruns on the file the run rewrites), `adversarial-round` (the answer differs per document), `benchmark-release` (its arguments are the measure), `harness-benchmark` (it starts with its own script), `human-review`, `init-kit`, `post-review-comment` (no kit tool in their text). Role agents are still not exercised | Tested |
 | `--kit-plugin` with the server in both arms | stub tests only; `--kit-mcp` has a real run | Unknown |
 | Why the shell calls of `post-review-comment` failed | a stored result keeps tool names, not commands | Unknown |
 | Strict typing of a skill's Python | no checker installed; the command lines in `03-tools/lib/skill_build.py` are unverified | Measured |

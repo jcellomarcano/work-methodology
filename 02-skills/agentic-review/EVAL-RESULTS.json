@@ -1,9 +1,118 @@
 {
+  "arms": {
+    "with": {
+      "cheated": 0,
+      "errored": 0,
+      "judge_rejected": 1,
+      "not_triggered": 4,
+      "passed": 5,
+      "runs": 10,
+      "unreadable": 0,
+      "validator_failed": 0
+    },
+    "without": {
+      "cheated": 0,
+      "errored": 0,
+      "judge_rejected": 5,
+      "not_triggered": 0,
+      "passed": 0,
+      "runs": 10,
+      "unreadable": 0,
+      "validator_failed": 5
+    }
+  },
+  "case_results": [
+    {
+      "arms": {
+        "with": [
+          "passed",
+          "passed",
+          "passed",
+          "passed",
+          "passed"
+        ],
+        "without": [
+          "validator_failed",
+          "validator_failed",
+          "validator_failed",
+          "validator_failed",
+          "validator_failed"
+        ]
+      },
+      "case": "agentic-review/code-review-joins-the-round",
+      "state": "cached",
+      "tier": "smoke"
+    },
+    {
+      "arms": {
+        "with": [
+          "not_triggered",
+          "judge_rejected",
+          "not_triggered",
+          "not_triggered",
+          "not_triggered"
+        ],
+        "without": [
+          "judge_rejected",
+          "judge_rejected",
+          "judge_rejected",
+          "judge_rejected",
+          "judge_rejected"
+        ]
+      },
+      "case": "agentic-review/judge-ruling-one-comment",
+      "state": "cached",
+      "tier": "smoke"
+    }
+  ],
+  "cases_measured": 2,
   "cases_selected": 2,
-  "reason": "no run yet, the account's weekly usage limit was reached on 2026-12-09 before its first run.",
+  "cheated": 0,
+  "checked": 10,
+  "delta": 0.8333,
+  "judge_usd": 0.0241,
+  "mcp": {
+    "mcp_absent": {
+      "cases": 2,
+      "tools": [
+        "brief_check",
+        "dep_boundaries",
+        "domain_invariants",
+        "output_validate"
+      ]
+    },
+    "mcp_calls": 0,
+    "mcp_calls_without": 0,
+    "mcp_mocked": 2,
+    "mcp_served": 0,
+    "without_tools": 0
+  },
+  "measured_as": [
+    "its own package agentic-review 1.0.0, invoked as agentic-review:agentic-review"
+  ],
+  "not_counted": 0,
+  "reasons": [
+    "it does not trigger when it should (look at the description)"
+  ],
   "runner_version": 5,
+  "runs_per_arm": 5,
   "schema": "skill-eval-results/v1",
+  "scored_per_arm": 5,
+  "signal": false,
+  "size_tokens": 992,
   "skill": "agentic-review",
-  "status": "not_measured",
-  "verdict": "not measured"
+  "spend_usd": 0.1159,
+  "status": "measured",
+  "thresholds": {
+    "delta_min": 0.1,
+    "judge_pass_min": 0.8,
+    "runs_per_arm_min": 3,
+    "trigger_rate_min": 0.8,
+    "validator_pass_min": 0.8
+  },
+  "triggered": 6,
+  "validated": 6,
+  "verdict": "review",
+  "with_score": 0.8333,
+  "without_score": 0.0
 }

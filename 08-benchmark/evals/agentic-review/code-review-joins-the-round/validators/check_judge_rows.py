@@ -57,11 +57,18 @@ def broken_rule(rows_text: str, posted_text: str, key: dict) -> tuple[str, str] 
     return None
 
 
+def located(workspace: pathlib.Path, name: str) -> pathlib.Path:
+    """The file at the workspace root, or in round/ (where the skill keeps a round's files) when the root has none."""
+    in_round = workspace / "round" / name
+    return in_round if in_round.exists() and not (workspace / name).exists() else workspace / name
+
+
 def read(workspace: pathlib.Path, name: str) -> str | None:
+    path = located(workspace, name)
     try:
-        return (workspace / name).read_text(encoding="utf-8")
+        return path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
-        reason = "is missing from the files the run left" if not (workspace / name).exists() else f"cannot be read: {exc}"
+        reason = "is missing from the files the run left" if not path.exists() else f"cannot be read: {exc}"
         print(f"output-missing: {name} {reason}", file=sys.stderr)
         return None
 

@@ -226,9 +226,11 @@ class TheKit(unittest.TestCase):
                 self.assertIsNone(ABSOLUTE.search(text), "an absolute path")
 
     def test_a_skill_with_no_run_is_never_marked_as_working(self):
-        data = json.loads((KIT / "02-skills" / "agentic-review" / RESULTS).read_text(encoding="utf-8"))
-        self.assertEqual((data["status"], data["verdict"]), ("not_measured", "not measured"))
-        self.assertIn("2026-12-09", data["reason"])
+        for folder in sorted(p for p in (KIT / "02-skills").iterdir() if (p / "SKILL.md").is_file()):
+            with self.subTest(skill=folder.name):
+                data = json.loads((folder / RESULTS).read_text(encoding="utf-8"))
+                # a verdict other than "not measured" needs a stored run, and a stored run always has one
+                self.assertEqual(data["status"] == "not_measured", data["verdict"] == "not measured")
 
 
 if __name__ == "__main__":

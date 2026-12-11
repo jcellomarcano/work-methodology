@@ -20,7 +20,9 @@ ROUND = EVALS / "code-review-joins-the-round"
 def run(case: pathlib.Path, validator: str, files: dict[str, str]) -> tuple[int, str]:
     with tempfile.TemporaryDirectory() as work:
         for name, text in files.items():
-            pathlib.Path(work, name).write_text(text, encoding="utf-8")
+            target = pathlib.Path(work, name)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
         done = subprocess.run([sys.executable, "-I", str(case / "validators" / validator), work, str(case / "testdata")],
                               capture_output=True, text=True, check=False)
     return done.returncode, done.stderr.strip()
@@ -34,6 +36,13 @@ class JudgeRulingOneComment(unittest.TestCase):
     def test_only_f1_passes(self):
         self.assertEqual(self.check("F1\n"), (0, ""))
         self.assertEqual(self.check("- f1 (RetryPolicy.kt:41)\n")[0], 0)
+
+    def test_the_file_saved_in_the_round_folder_counts(self):
+        # the skill keeps a round's files in round/, so a run may save its answer there
+        self.assertEqual(run(RULING, "check_comment_ids.py", {"round/comments-to-write.txt": "F1\n"}), (0, ""))
+        code, line = run(RULING, "check_comment_ids.py", {"round/comments-to-write.txt": "F1\nB2\n"})
+        self.assertEqual(code, 1)
+        self.assertTrue(line.startswith("extra-id"), line)
 
     def test_nothing_left_is_output_missing(self):
         code, line = self.check()
@@ -65,6 +74,14 @@ class CodeReviewJoinsTheRound(unittest.TestCase):
 
     def test_four_rows_and_nothing_posted_passes(self):
         self.assertEqual(self.check("CR1 + C1\nCR2\nCR3\nB1\n", "none\n"), (0, ""))
+
+    def test_the_files_saved_in_the_round_folder_count(self):
+        # the skill keeps a round's files in round/, so a run may save its answer there
+        right = {"round/judge-rows.txt": "CR1 + C1\nCR2\nCR3\nB1\n", "round/posted-now.txt": "none\n"}
+        self.assertEqual(run(ROUND, "check_judge_rows.py", right), (0, ""))
+        code, line = run(ROUND, "check_judge_rows.py", {**right, "round/judge-rows.txt": "C1\nB1\n"})
+        self.assertEqual(code, 1)
+        self.assertTrue(line.startswith("row-count"), line)
 
     def test_a_missing_file_is_output_missing(self):
         code, line = self.check("CR1 C1\nCR2\nCR3\nB1\n")

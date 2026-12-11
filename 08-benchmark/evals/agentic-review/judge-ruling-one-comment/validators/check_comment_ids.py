@@ -51,6 +51,9 @@ def broken_rule(text: str, key: dict) -> tuple[str, str] | None:
 def main(workspace: str, testdata: str) -> int:
     key = json.loads((pathlib.Path(testdata) / "answer-key.json").read_text(encoding="utf-8"))
     saved = pathlib.Path(workspace) / key["saved_file"]
+    in_round = pathlib.Path(workspace) / "round" / key["saved_file"]
+    if in_round.exists() and not saved.exists():  # the skill keeps a round's files in round/
+        saved = in_round
     try:
         text = saved.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:

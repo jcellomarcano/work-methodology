@@ -1,6 +1,6 @@
 ---
 name: agentic-review
-description: "Agentic review of a PR or branch: pr_scope, two adversaries in parallel, the judge rules every finding (/code-review's too), only CONFIRMED becomes a comment. Use when the owner asks for an agentic review; it never fixes or publishes."
+description: "Agentic PR review by the kit's agents (challenger, blind-spot adversary, judge). Use it to run the round, join /code-review findings into the judge's rows, or decide which ruled findings become PR comments; never fixes or publishes."
 version: 1.0.0
 triggers:
   - agentic review
