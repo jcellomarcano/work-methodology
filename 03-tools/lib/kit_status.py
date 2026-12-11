@@ -14,7 +14,9 @@ never typed by hand). Each row carries its epistemic tag:
                     personal files. Working-tree content: stable before a
                     commit, unchanged by committing                [Measured]
   structure         agents, skills, skills the installer ships (read as
-                    doctor.py reads them), MCP tools (mcp/catalog.py TOOLS),
+                    doctor.py reads them), the verdicts of the stored eval
+                    results beside each skill (02-skills/*/EVAL-RESULTS.json),
+                    MCP tools (mcp/catalog.py TOOLS),
                     Claude hook commands (hooks/hooks.settings.json), test
                     cases (unittest loader, nothing runs)           [Measured]
   kit suite         `python3 -m unittest discover tests` from 03-tools with
@@ -139,11 +141,24 @@ def _hook_commands(path: Path) -> int | None:
         return None
 
 
+def skill_verdicts(root: Path) -> dict | None:
+    """How many skills read each verdict in the stored eval results beside them
+    (02-skills/<skill>/EVAL-RESULTS.json); None when one cannot be read, so it is never counted as zero."""
+    counts = {"works": 0, "review": 0, "not measured": 0}
+    try:
+        for path in sorted((Path(root) / "02-skills").glob("*/EVAL-RESULTS.json")):
+            counts[json.loads(path.read_text(encoding="utf-8"))["verdict"]] += 1
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return counts
+
+
 def structure(root: Path) -> dict:
     root = Path(root)
     tools = root / "03-tools"
     installer = tools / "bin" / "install-claude.sh"
     return {
+        "skill_verdicts": skill_verdicts(root),
         "agents": len(list((root / "01-roles" / "agents").glob("generic-*.md"))),
         "skills": len(list((root / "02-skills").glob("*/SKILL.md"))),
         "skills_installed": len(installer_skills(installer)) if installer.is_file() else None,
@@ -279,12 +294,19 @@ def _b(value: bool) -> str:
     return "true" if value else "false"
 
 
+def _verdicts(counts: dict | None) -> str:
+    if counts is None:
+        return "stored evals: not readable"
+    return f"stored evals: {counts['works']} `works`, {counts['review']} `review`, {counts['not measured']} not measured"
+
+
 def cheap_rows(fp: dict, counts: dict, caps: dict) -> dict:
     return {
         "code_fingerprint": f"| code_fingerprint | `{fp['digest']}` over {fp['files']} files (roles, skills, "
                             "tools, tests) | [Measured] |",
         "structure": f"| structure | {_n(counts['agents'])} agents, {_n(counts['skills'])} skills "
-                     f"({_n(counts['skills_installed'])} installed), {_n(counts['mcp_tools'])} MCP tools, "
+                     f"({_n(counts['skills_installed'])} installed; {_verdicts(counts.get('skill_verdicts'))}), "
+                     f"{_n(counts['mcp_tools'])} MCP tools, "
                      f"{_n(counts['claude_hooks'])} Claude hooks, {_n(counts['test_cases'])} test cases | [Measured] |",
         "docs caps": f"| docs caps | {_n(caps['offenders'])} offenders, {_n(caps['missing'])} missing "
                      "(`config/docs-caps.json` over this checkout) | [Measured] |",

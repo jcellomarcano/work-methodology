@@ -104,7 +104,21 @@ class KitStatusUnitTests(unittest.TestCase):
     def test_structure_counts_the_fake_tree(self):
         counts = kit_status.structure(self.root)
         self.assertEqual(counts, {"agents": 2, "skills": 2, "skills_installed": 2, "mcp_tools": 3, "claude_hooks": 2,
-                                  "test_cases": 2})
+                                  "test_cases": 2, "skill_verdicts": {"works": 0, "review": 0, "not measured": 0}})
+
+    def test_structure_counts_the_stored_eval_verdicts_beside_each_skill(self):
+        (self.root / "02-skills/one/EVAL-RESULTS.json").write_text('{"verdict": "works"}\n', encoding="utf-8")
+        (self.root / "02-skills/two/EVAL-RESULTS.json").write_text('{"verdict": "not measured"}\n', encoding="utf-8")
+        counts = kit_status.structure(self.root)
+        self.assertEqual(counts["skill_verdicts"], {"works": 1, "review": 0, "not measured": 1})
+        row = kit_status.cheap_rows({"digest": "x", "files": 1}, counts, {"offenders": 0, "missing": 0})["structure"]
+        self.assertIn("2 skills (2 installed; stored evals: 1 `works`, 0 `review`, 1 not measured)", row)
+        # negative control: a results file that cannot be read is said, never counted as zero
+        (self.root / "02-skills/two/EVAL-RESULTS.json").write_text("{broken", encoding="utf-8")
+        counts = kit_status.structure(self.root)
+        self.assertIsNone(counts["skill_verdicts"])
+        row = kit_status.cheap_rows({"digest": "x", "files": 1}, counts, {"offenders": 0, "missing": 0})["structure"]
+        self.assertIn("stored evals: not readable", row)
 
     def test_personal_files_and_docs_are_not_fingerprinted(self):
         paths = kit_status.fingerprint(self.root)["paths"]
