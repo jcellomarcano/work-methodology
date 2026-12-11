@@ -89,8 +89,8 @@ flowchart LR
 <!-- kit-status:start -->
 | Kit status (`03-tools/bin/kit-status.sh --write`, never by hand) | Value | Tag |
 |---|---|---|
-| measured_at | `30422ff`, dirty: no | [Measured] |
-| code_fingerprint | `sha256:1d405ddde523e110` over 351 files (roles, skills, tools, tests) | [Measured] |
+| measured_at | `b7dbb06`, dirty: no | [Measured] |
+| code_fingerprint | `sha256:9d2fb305de4c8a4b` over 351 files (roles, skills, tools, tests) | [Measured] |
 | structure | 12 agents, 18 skills (18 installed), 34 MCP tools, 13 Claude hooks, 1858 test cases | [Measured] |
 | kit suite | OK: ran 1858, failures 0, errors 0, skipped 5, expected failures 2 | [Tested] |
 | docs caps | 0 offenders, 0 missing (`config/docs-caps.json` over this checkout) | [Measured] |
