@@ -13,24 +13,27 @@ never typed by hand). Each row carries its epistemic tag:
                     out/, baselines/, vendor/, __pycache__/ and the owner's
                     personal files. Working-tree content: stable before a
                     commit, unchanged by committing                [Measured]
-  structure         agents, skills, skills the installer ships (read as
-                    doctor.py reads them), the verdicts of the stored eval
-                    results beside each skill (02-skills/*/EVAL-RESULTS.json),
-                    MCP tools (mcp/catalog.py TOOLS),
-                    Claude hook commands (hooks/hooks.settings.json), test
-                    cases (unittest loader, nothing runs)           [Measured]
+  structure         counts only: agents, skills, skills the installer ships
+                    (read as doctor.py reads them), MCP tools (mcp/catalog.py
+                    TOOLS), Claude hook commands (hooks/hooks.settings.json),
+                    test cases (unittest loader, nothing runs)      [Measured]
+  skill evals       the verdicts of the stored eval results beside each skill
+                    (02-skills/*/EVAL-RESULTS.json), in words; a results file
+                    that cannot be read is said, never counted as zero
+                                                                    [Measured]
   kit suite         `python3 -m unittest discover tests` from 03-tools with
                     METODO_MEMORY=off, METODO_KIT_STATUS_RUNNING=1   [Tested]
   docs caps         offenders and missing of config/docs-caps.json, over
                     this checkout (docs_root = the kit root)        [Measured]
   init              bin/init.sh --no-fetch on a throwaway Gradle/Kotlin
-                    fixture (temp HOME, instance and audit), twice: doctor,
-                    smoke, readiness, pending human steps; suggestions
-                    depend on the machine; idempotency = second report
-                    byte-identical                                   [Tested]
+                    fixture (temp HOME, instance and audit), twice, in four
+                    rows: doctor, kit_installed and smoke; readiness (loop
+                    ran, ready for benchmark, pending human steps);
+                    suggestions, which depend on the machine; idempotency =
+                    second report byte-identical                     [Tested]
 
 Modes:
-  --check  cheap: recompute the fingerprint, structure and docs caps and
+  --check  cheap: recompute the fingerprint, structure, skill evals and docs caps and
            compare them with the README block. Exit 0 current, 1 stale or
            missing (prints what differs and the fix command), 2 usage.
   --write  measure everything and rewrite only the lines between the
@@ -69,7 +72,7 @@ SCOPE = ("01-roles", "02-skills", "03-tools/bin", "03-tools/lib", "03-tools/hook
          "03-tools/schemas", "03-tools/config", "03-tools/tests")
 SKIP_PARTS = frozenset({"out", "baselines", "vendor", "__pycache__", "docs"})
 SKIP_NAMES = frozenset({"README.md"})
-CHECKED_ROWS = ("code_fingerprint", "structure", "docs caps")
+CHECKED_ROWS = ("code_fingerprint", "structure", "skill evals", "docs caps")
 SUITE_TIMEOUT = 3600
 INIT_TIMEOUT = 1800
 APP_KT = "package a\n\nfun answer(x: Int): Int {\n    val y = x + 1\n    return y\n}\n"
@@ -295,9 +298,11 @@ def _b(value: bool) -> str:
 
 
 def _verdicts(counts: dict | None) -> str:
+    where = "per skill in `02-skills/<skill>/EVAL-RESULTS.json`"
     if counts is None:
-        return "stored evals: not readable"
-    return f"stored evals: {counts['works']} `works`, {counts['review']} `review`, {counts['not measured']} not measured"
+        return f"not readable; {where}"
+    return (f"{counts['works']} `works`, {counts['review']} `review` (not shown to work yet), "
+            f"{counts['not measured']} not measured; {where}")
 
 
 def cheap_rows(fp: dict, counts: dict, caps: dict) -> dict:
@@ -305,9 +310,9 @@ def cheap_rows(fp: dict, counts: dict, caps: dict) -> dict:
         "code_fingerprint": f"| code_fingerprint | `{fp['digest']}` over {fp['files']} files (roles, skills, "
                             "tools, tests) | [Measured] |",
         "structure": f"| structure | {_n(counts['agents'])} agents, {_n(counts['skills'])} skills "
-                     f"({_n(counts['skills_installed'])} installed; {_verdicts(counts.get('skill_verdicts'))}), "
-                     f"{_n(counts['mcp_tools'])} MCP tools, "
+                     f"({_n(counts['skills_installed'])} installed), {_n(counts['mcp_tools'])} MCP tools, "
                      f"{_n(counts['claude_hooks'])} Claude hooks, {_n(counts['test_cases'])} test cases | [Measured] |",
+        "skill evals": f"| skill evals | {_verdicts(counts.get('skill_verdicts'))} | [Measured] |",
         "docs caps": f"| docs caps | {_n(caps['offenders'])} offenders, {_n(caps['missing'])} missing "
                      "(`config/docs-caps.json` over this checkout) | [Measured] |",
     }
@@ -323,15 +328,15 @@ def render(at: dict, fp: dict, counts: dict, caps: dict, suite: dict, init: dict
         if suite.get("unexpected_successes"):
             suite_text += f", unexpected successes {suite['unexpected_successes']}"
     if init.get("reported"):
-        init_text = (f"doctor {init['doctor']}, kit_installed {_b(init['kit_installed'])}, smoke {init['smoke']}, "
-                     f"loop_ran {_b(init['loop_ran'])}, ready_for_benchmark {_b(init['ready_for_benchmark'])}; "
-                     f"{init['pending']} pending human steps")
+        init_text = f"doctor {init['doctor']}, kit_installed {_b(init['kit_installed'])}, smoke {init['smoke']}"
+        ready_text = (f"loop_ran {_b(init['loop_ran'])}, ready_for_benchmark {_b(init['ready_for_benchmark'])}; "
+                      f"{init['pending']} pending human steps")
         missing_text = (f"{init['missing']} missing, {init['unknown']} unknown of {init['suggestions']} suggested "
                         "helpers (temp HOME)")
         idem_text = "second run's report byte-identical: " + ("yes" if init["idempotent"] else "no")
     else:
         init_text = f"no report (init exit {init.get('exit')})"
-        missing_text = idem_text = "not measured: init wrote no report"
+        ready_text = missing_text = idem_text = "not measured: init wrote no report"
     lines = [
         START,
         "| Kit status (`03-tools/bin/kit-status.sh --write`, never by hand) | Value | Tag |",
@@ -339,9 +344,11 @@ def render(at: dict, fp: dict, counts: dict, caps: dict, suite: dict, init: dict
         f"| measured_at | `{at['sha']}`, dirty: {'yes' if at['dirty'] else 'no'} | [Measured] |",
         rows["code_fingerprint"],
         rows["structure"],
+        rows["skill evals"],
         f"| kit suite | {suite_text} | [Tested] |",
         rows["docs caps"],
         f"| init on a Gradle/Kotlin fixture | {init_text} | [Tested] |",
+        f"| init readiness | {ready_text} | [Tested] |",
         f"| init suggestions | {missing_text} | [Measured, this machine] |",
         f"| init idempotency | {idem_text} | [Tested] |",
         END,

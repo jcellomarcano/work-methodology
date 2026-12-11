@@ -106,19 +106,36 @@ class KitStatusUnitTests(unittest.TestCase):
         self.assertEqual(counts, {"agents": 2, "skills": 2, "skills_installed": 2, "mcp_tools": 3, "claude_hooks": 2,
                                   "test_cases": 2, "skill_verdicts": {"works": 0, "review": 0, "not measured": 0}})
 
-    def test_structure_counts_the_stored_eval_verdicts_beside_each_skill(self):
+    def rows(self, counts):
+        return kit_status.cheap_rows({"digest": "x", "files": 1}, counts, {"offenders": 0, "missing": 0})
+
+    def test_structure_row_is_counts_only_and_skill_evals_row_says_the_verdicts(self):
         (self.root / "02-skills/one/EVAL-RESULTS.json").write_text('{"verdict": "works"}\n', encoding="utf-8")
-        (self.root / "02-skills/two/EVAL-RESULTS.json").write_text('{"verdict": "not measured"}\n', encoding="utf-8")
+        (self.root / "02-skills/two/EVAL-RESULTS.json").write_text('{"verdict": "review"}\n', encoding="utf-8")
         counts = kit_status.structure(self.root)
-        self.assertEqual(counts["skill_verdicts"], {"works": 1, "review": 0, "not measured": 1})
-        row = kit_status.cheap_rows({"digest": "x", "files": 1}, counts, {"offenders": 0, "missing": 0})["structure"]
-        self.assertIn("2 skills (2 installed; stored evals: 1 `works`, 0 `review`, 1 not measured)", row)
+        self.assertEqual(counts["skill_verdicts"], {"works": 1, "review": 1, "not measured": 0})
+        rows = self.rows(counts)
+        self.assertEqual(rows["structure"], "| structure | 2 agents, 2 skills (2 installed), 3 MCP tools, "
+                                            "2 Claude hooks, 2 test cases | [Measured] |")
+        self.assertEqual(rows["skill evals"], "| skill evals | 1 `works`, 1 `review` (not shown to work yet), "
+                                              "0 not measured; per skill in `02-skills/<skill>/EVAL-RESULTS.json` "
+                                              "| [Measured] |")
         # negative control: a results file that cannot be read is said, never counted as zero
         (self.root / "02-skills/two/EVAL-RESULTS.json").write_text("{broken", encoding="utf-8")
         counts = kit_status.structure(self.root)
         self.assertIsNone(counts["skill_verdicts"])
-        row = kit_status.cheap_rows({"digest": "x", "files": 1}, counts, {"offenders": 0, "missing": 0})["structure"]
-        self.assertIn("stored evals: not readable", row)
+        row = self.rows(counts)["skill evals"]
+        self.assertIn("not readable", row)
+        self.assertNotIn("0 `works`", row)
+
+    def test_skill_evals_is_one_of_the_rows_check_recomputes(self):
+        self.assertIn("skill evals", kit_status.CHECKED_ROWS)
+        self.assertEqual(self.write(), 0)
+        self.assertTrue(kit_status.check(self.root)[0])
+        (self.root / "02-skills/one/EVAL-RESULTS.json").write_text('{"verdict": "works"}\n', encoding="utf-8")
+        current, messages = kit_status.check(self.root)
+        self.assertFalse(current)
+        self.assertIn("stale: skill evals", "\n".join(messages))
 
     def test_personal_files_and_docs_are_not_fingerprinted(self):
         paths = kit_status.fingerprint(self.root)["paths"]
@@ -213,7 +230,7 @@ class KitStatusUnitTests(unittest.TestCase):
         self.assertIn("2. two\n\n" + kit_status.START, text)
         self.assertIn(kit_status.END + "\n\n## Kit map", text)
         block = kit_status.extract_block(text)
-        self.assertLessEqual(len(block.splitlines()), 13)
+        self.assertLessEqual(len(block.splitlines()), 14)
         self.assertIn("[Measured]", block)
         self.assertIn("[Tested]", block)
         self.assertIn("[Measured, this machine]", block)
@@ -265,11 +282,20 @@ class KitStatusUnitTests(unittest.TestCase):
         self.assertEqual(self.write(), 0)
         self.assertIn("dirty: yes", kit_status.extract_block(self.readme.read_text(encoding="utf-8")))
 
+    def test_init_facts_are_split_over_two_short_rows(self):
+        self.assertEqual(self.write(), 0)
+        block = kit_status.extract_block(self.readme.read_text(encoding="utf-8"))
+        self.assertIn("| init on a Gradle/Kotlin fixture | doctor PASS, kit_installed true, smoke PASS | [Tested] |",
+                      block)
+        self.assertIn("| init readiness | loop_ran true, ready_for_benchmark true; 22 pending human steps | [Tested] |",
+                      block)
+
     def test_unreported_init_is_written_as_not_measured(self):
         self.assertEqual(self.write(init={"reported": False, "exit": 1}), 0)
         block = kit_status.extract_block(self.readme.read_text(encoding="utf-8"))
         self.assertIn("no report (init exit 1)", block)
         self.assertNotIn("kit_installed true", block)
+        self.assertIn("| init readiness | not measured: init wrote no report | [Tested] |", block)
 
     # parsing
 
