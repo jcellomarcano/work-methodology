@@ -82,7 +82,7 @@ A run passes three scorers in order: the skill was invoked, the validators pass,
 |---|---|---|
 | 17 skills, five per arm, before the mocks | 1.42 | 7 `works`, 10 `review` |
 | run 10: the nine cases with mocks, five per arm | 0.64 | with the eight stored: 8 `works`; 9 `review`: 3 do not always trigger, 5 trigger and fail, 1 does no better than without |
-| run 11: five skills after their descriptions changed, five per arm | 0.59 | 8 `works`; 10 `review`: 3 do not always trigger, 6 trigger and fail, 1 does no better |
+| run 11: five skills after their descriptions changed, two again after one step each | 0.70 | 8 `works`; 10 `review`: 1 does not always trigger, 8 trigger and fail, 1 does no better |
 
 Source: the `spend:` lines, 2026-11-24, in `odd/research/skill-evals-bench-2026-11/`, whose README has the table per skill [Tested]; run 11, 2026-12-11, in `odd/tasks/skill-trigger-descriptions.md`. One run per arm cost USD 0.007 to 0.013.
 

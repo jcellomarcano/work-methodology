@@ -4,8 +4,8 @@
       "cheated": 0,
       "errored": 0,
       "judge_rejected": 0,
-      "not_triggered": 2,
-      "passed": 0,
+      "not_triggered": 1,
+      "passed": 1,
       "runs": 5,
       "unreadable": 0,
       "validator_failed": 3
@@ -25,10 +25,10 @@
     {
       "arms": {
         "with": [
-          "validator_failed",
           "not_triggered",
           "validator_failed",
-          "not_triggered",
+          "passed",
+          "validator_failed",
           "validator_failed"
         ],
         "without": [
@@ -48,8 +48,8 @@
   "cases_selected": 1,
   "cheated": 0,
   "checked": 5,
-  "delta": 0.0,
-  "judge_usd": 0.0084,
+  "delta": 0.25,
+  "judge_usd": 0.009,
   "mcp": {
     "mcp_absent": {
       "cases": 1,
@@ -69,7 +69,7 @@
         "verify_sectors"
       ]
     },
-    "mcp_calls": 10,
+    "mcp_calls": 9,
     "mcp_calls_without": 10,
     "mcp_mocked": 1,
     "mcp_served": 0,
@@ -80,7 +80,6 @@
   ],
   "not_counted": 0,
   "reasons": [
-    "it does not trigger when it should (look at the description)",
     "its output fails a validator"
   ],
   "runner_version": 5,
@@ -88,9 +87,9 @@
   "schema": "skill-eval-results/v1",
   "scored_per_arm": 5,
   "signal": false,
-  "size_tokens": 1221,
+  "size_tokens": 1223,
   "skill": "receipt-review",
-  "spend_usd": 0.056,
+  "spend_usd": 0.0563,
   "status": "measured",
   "thresholds": {
     "delta_min": 0.1,
@@ -99,9 +98,9 @@
     "trigger_rate_min": 0.8,
     "validator_pass_min": 0.8
   },
-  "triggered": 3,
-  "validated": 0,
+  "triggered": 4,
+  "validated": 1,
   "verdict": "review",
-  "with_score": 0.0,
+  "with_score": 0.25,
   "without_score": 0.0
 }

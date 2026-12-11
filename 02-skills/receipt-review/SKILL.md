@@ -20,7 +20,7 @@ allowed-tools: [Read, Agent, mcp__metodo__receipt_start, mcp__metodo__receipt_st
 ## Steps
 
 1. `mcp__metodo__receipt_status`: `COMMIT_FIRST` means nothing to review yet; an existing receipt for the tree is followed from its `next`.
-2. `mcp__metodo__receipt_start` with `round_dir`, `change_card_path`, and `base`: read `risk.tier`, `risk.lenses`, `risk.consent`, and `budget`. Paste `RISK:`, `LENSES:`, and `RECEIPT:` into `round/000-context.md`.
+2. `mcp__metodo__receipt_start` with `round_dir`, `change_card_path`, and `base`: read `risk.tier`, `risk.lenses`, `risk.consent`, and `budget`. Paste `RISK:`, `LENSES:`, `RECEIPT:` into `round/000-context.md`, verbatim from `out/rdd/<tree_sha>.receipt.json`.
 3. `mcp__metodo__test_sectors`: `full_required: true` forces the high tier and the full battery (`verify_commit`).
 4. Route BEFORE launching any role: `mcp__metodo__route` with `as_of` (today, typed by the orchestrator) and `task`: `task_kind` (`review`, `docs` for a docs-only diff), `tier` = `risk.tier`, `lane`, `critical_hit`, `owner_gate`, `full_required`, `owner_named` (true only when the owner asked for Fable on this task), `modules`, `lens_focus`, and `prior` (findings, disagreement, verifier FAIL, truncated, stalls, escalations so far). Settle approvals before the first launch: show each `requires_approval: true` entry to the owner, route again with `approvals: [<rule>]` for those approved, then launch once. Launch exactly the `launch: run` entries with their `model` and `effort`, copying each `max_context_tokens` (when present) into the brief's `BUDGET`; the Fable step runs as `generic-deep-reasoner`. An approval arriving after the team ran launches only the newly approved entry. Agent frontmatter is the fallback only if the tool is down. Paste `ROUTE: <rule> <inputs_hash>` into `round/000-context.md`; route again when `prior` changes. A non-`ok` status stops and goes to the owner.
 5. By tier (the roles come from the roster):
@@ -37,7 +37,7 @@ Round-context prose and agent briefs. Never the tier, a model or effort the rost
 
 ## Output
 
-The receipt at `out/rdd/<tree_sha>.receipt.json`, the numbered captures in the round directory and the minutes with tier, lenses and verdict.
+The receipt, the numbered captures in the round directory and the minutes with tier, lenses and verdict.
 
 ## Escalate to the owner
 
