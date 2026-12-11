@@ -12,7 +12,7 @@ that enforce the gates, and one command to plug it into a repository and unplug 
 | It is | It is not |
 |---|---|
 | A way of working: frame, map, card, small commits, review sized by risk, verify, owner gate, learn | A framework you import into your code, or a runtime dependency |
-| A kit for AI-assisted teams: 12 agent roles, 17 skills, a `metodo` MCP server, hooks for Claude Code and pi | A general-purpose chatbot setup; every agent has one role, one model tier and a JSON contract |
+| A kit for AI-assisted teams: 12 agent roles, 18 skills, a `metodo` MCP server, hooks for Claude Code and pi | A general-purpose chatbot setup; every agent has one role, one model tier and a JSON contract |
 | Deterministic checks (Python 3 standard library + bash) with tests and negative controls | A linter collection that replaces your CI; it adds evidence on top of your own checks |
 | Language guidance with the official rule quoted verbatim, then labeled house rules (Kotlin, Swift, Python, SQL, Haskell, Go, Gradle, Compose, SwiftUI) | A style war; official guides win, house rules are labeled as such |
 | Usable by humans alone; AI agents are optional helpers | A way to hand decisions to AI: humans own every gate (merge, deploy, release, shared build files) |
@@ -46,7 +46,7 @@ flowchart LR
     end
     subgraph Reasoning["Reasoning (AI, optional)"]
         A["12 role agents<br/>one model tier each"]
-        K["17 skills<br/>wrap the scripts"]
+        K["18 skills<br/>wrap the scripts"]
     end
     subgraph Judgment["Judgment (humans)"]
         O["Owner gates:<br/>merge, deploy, release"]
@@ -222,17 +222,17 @@ the orchestrator does.
 | `change-card` | Validate a card and get its review lane |
 | `cartography`, `clean-pass`, `repo-metrics` | Map the repo, sweep it for cleanup candidates, compare shape with the baseline |
 | `receipt-review`, `adversarial-round` | Open the receipt and run the review its tier calls for |
+| `agentic-review` | Review a PR with the kit's agents: both adversaries, the judge, and only CONFIRMED findings become comments |
 | `necessary-comment` | Gate every new comment: the code must explain itself |
 | `verify-per-commit` | Find which commit broke the battery |
 | `pr-message`, `benchmark-release`, `real-environment-minutes` | Deliver: PR body, release benchmark, field-test minutes |
 | `review-comment`, `post-review-comment` | Write a review comment with a fixed shape and post it |
 | `human-reply`, `human-review` | Check replies to people against the communication rules (COM-01..19) |
 
-What the harness enforces so nobody has to remember it (`03-tools/hooks/`, same Python for Claude Code and pi):
-subagents can't edit shared build files (every Gradle build file included) or `.claude/**`; `git push --force`
-without lease is denied; subagents can't push, open PRs, merge or tag; each subagent has a tool-call budget;
-each role's output is validated against its schema on close; pushes without an approved receipt are logged
-(or asked, in block mode). Everything lands in a ledger.
+What the harness enforces so nobody has to remember it (`03-tools/hooks/`, same Python for Claude Code and pi): subagents
+can't edit shared build files (every Gradle build file included) or `.claude/**`; `git push --force` without lease is
+denied; subagents can't push, open PRs, merge or tag; each subagent has a tool-call budget; each role's output is validated
+against its schema on close; pushes without an approved receipt are logged (or asked, in block mode). All of it lands in a ledger.
 
 ## How to work, day to day
 
