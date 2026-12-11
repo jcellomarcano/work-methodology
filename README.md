@@ -88,12 +88,14 @@ flowchart LR
 <!-- kit-status:start -->
 | Kit status (`03-tools/bin/kit-status.sh --write`, never by hand) | Value | Tag |
 |---|---|---|
-| measured_at | `8764fb3`, dirty: no | [Measured] |
-| code_fingerprint | `sha256:449db22a250ba1be` over 351 files (roles, skills, tools, tests) | [Measured] |
-| structure | 12 agents, 18 skills (18 installed; stored evals: 8 `works`, 10 `review`, 0 not measured), 34 MCP tools, 13 Claude hooks, 1859 test cases | [Measured] |
-| kit suite | OK: ran 1859, failures 0, errors 0, skipped 5, expected failures 2 | [Tested] |
+| measured_at | `fe8c592`, dirty: no | [Measured] |
+| code_fingerprint | `sha256:409b7a3e17db9dd5` over 351 files (roles, skills, tools, tests) | [Measured] |
+| structure | 12 agents, 18 skills (18 installed), 34 MCP tools, 13 Claude hooks, 1861 test cases | [Measured] |
+| skill evals | 8 `works`, 10 `review` (not shown to work yet), 0 not measured; per skill in `02-skills/<skill>/EVAL-RESULTS.json` | [Measured] |
+| kit suite | OK: ran 1861, failures 0, errors 0, skipped 5, expected failures 2 | [Tested] |
 | docs caps | 0 offenders, 0 missing (`config/docs-caps.json` over this checkout) | [Measured] |
-| init on a Gradle/Kotlin fixture | doctor PASS, kit_installed true, smoke PASS, loop_ran true, ready_for_benchmark true; 25 pending human steps | [Tested] |
+| init on a Gradle/Kotlin fixture | doctor PASS, kit_installed true, smoke PASS | [Tested] |
+| init readiness | loop_ran true, ready_for_benchmark true; 25 pending human steps | [Tested] |
 | init suggestions | 0 missing, 1 unknown of 6 suggested helpers (temp HOME) | [Measured, this machine] |
 | init idempotency | second run's report byte-identical: yes | [Tested] |
 <!-- kit-status:end -->
