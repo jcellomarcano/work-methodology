@@ -1,8 +1,8 @@
 # Work Methodology
 
-A lightweight, evidence-based methodology for shipping software changes that anyone on the team can explain,
-review, and trust, plus the kit that makes it run with AI agents: roles, skills, deterministic scripts, hooks
-that enforce the gates, and one command to plug it into a repository and unplug it again.
+A lightweight, evidence-based way to ship software changes that anyone on the team can explain, review and trust. The kit
+runs it with AI agents, using roles, skills, deterministic scripts and hooks that enforce the gates. One command plugs it
+in and unplugs it again. New here? Go to [Start here](#start-here).
 
 > **The idea in one sentence:** the model isn't the center, the method is. Scripts supply evidence, tests
 > supply guarantees, agents supply reasoning, humans supply judgment.
@@ -12,7 +12,7 @@ that enforce the gates, and one command to plug it into a repository and unplug 
 | It is | It is not |
 |---|---|
 | A way of working: frame, map, card, small commits, review sized by risk, verify, owner gate, learn | A framework you import into your code, or a runtime dependency |
-| A kit for AI-assisted teams: 12 agent roles, 18 skills, a `metodo` MCP server, hooks for Claude Code and pi | A general-purpose chatbot setup; every agent has one role, one model tier and a JSON contract |
+| A kit for AI-assisted teams: 12 agent roles, 18 skills, a `metodo` MCP server (the kit's scripts offered to an agent as tools), hooks for Claude Code and pi (two harnesses, the coding tools that run the agents) | A general-purpose chatbot setup; every agent has one role, one model tier and a JSON contract |
 | Deterministic checks (Python 3 standard library + bash) with tests and negative controls | A linter collection that replaces your CI; it adds evidence on top of your own checks |
 | Language guidance with the official rule quoted verbatim, then labeled house rules (Kotlin, Swift, Python, SQL, Haskell, Go, Gradle, Compose, SwiftUI) | A style war; official guides win, house rules are labeled as such |
 | Usable by humans alone; AI agents are optional helpers | A way to hand decisions to AI: humans own every gate (merge, deploy, release, shared build files) |
@@ -60,16 +60,15 @@ flowchart LR
 ## Core ideas in 60 seconds
 
 - **Evidence or silence.** Every claim cites something checkable (`file:line@sha`, a commit, pasted output) and
-  carries a tag: Measured, Tested, Inferred, Assumed, Unknown. Like evidence in court: a witness statement
-  (Inferred) is not a lab result (Tested). A tag drops when its evidence dies; it never rises without new evidence.
+  carries a tag: Measured, Tested, Inferred, Assumed, Unknown. A tag drops when its evidence dies; it never
+  rises without new evidence.
 - **Protect properties, not code.** Each project ranks what matters (e.g. data integrity, correctness,
   security) and uses that ranking to break ties.
 - **Simplicity first.** The simplest solution that meets the invariants wins. No speculative abstractions.
 - **A change card before a change.** Nine short fields (why, for what, what it risks, when, how, how far, how
-  we'll know, invariant, ticket), like a prescription: the reason, the dose, the side effects, and how you'll
-  know it worked. No card, no PR; a script validates it.
-- **Review scaled by risk.** Like triage in an emergency room: a scratch gets a plaster, a chest pain gets the
-  full team. Docs get nothing; critical paths get two independent adversaries, a judge and the owner.
+  we'll know, invariant, ticket). No card, no PR; a script validates it.
+- **Review scaled by risk.** Docs-only changes need no review. Critical paths get two independent adversaries,
+  a judge and the owner.
 - **An owner gate for shared state.** Deploys, merges, releases and shared build files always pass through a
   named, accountable person. Hooks make that a rule, not a habit.
 - **Everything that can be a script is a script.** Same input, same output, no timestamps; the model
@@ -134,15 +133,10 @@ installed. `05-adopt/checklist.md` marks every adoption item as done by init or 
 
 #### Other harnesses and local models
 
-| Harness | Kit installer | By hand (`docs/08-harnesses.md`) | Not enforced |
-|---|---|---|---|
-| Claude Code, pi | agents, skills, MCP server, hooks, budget, output check | instruction file | pi: the output check records, never blocks |
-| Codex CLI | none | MCP, skills, role TOMLs, `codex exec` per role, hooks | path guard (`apply_patch`), owner `ask`, budget |
-| Antigravity CLI (`agy`) | opt-in `--runtime agy`: one workspace plugin with agents, skills, MCP server, hooks through a bridge, budget, output check (`00-principles/agy-adapter.md`) | instruction file, the MCP allow rule for headless runs, `agy -p` per role | warn lines stay in the ledger and never reach the model; tool-output filter; a live subagent write deny (not reachable on agy 1.4.7) |
-| OpenCode | none | MCP (`metodo_*` names), skills, subagents, `edit` denies | Python guards (plugin not written), output check |
-
-Local models (Ollama, LM Studio, llama.cpp) run small-tier roles only, for offline or privacy repos, and
-only after a real run admits them; pi, Codex and OpenCode can point at them, Claude Code should not.
+The kit installs only for Claude Code and pi (Antigravity's `agy` on request). Codex CLI and OpenCode work by
+hand with fewer guards. `docs/08-harnesses.md` has the support matrix and what each harness leaves unenforced.
+Local models (Ollama, LM Studio, llama.cpp) run small-tier roles only, for offline or privacy repos. A real run
+must admit them first. pi, Codex and OpenCode can point at them; Claude Code should not.
 
 ## How a change flows
 
@@ -151,12 +145,12 @@ flowchart TD
     A["1. Frame<br/>six questions"] --> B["2. Map before surgery<br/>cartographer"]
     B --> C["3. Change card<br/>9 fields, validated by script"]
     C --> D["4. Implement<br/>small commits, each green on its own"]
-    D --> R{"5. Receipt opens<br/>tier from facts"}
+    D --> R{"5. Review<br/>receipt opens, tier from facts"}
     R -- exempt --> F
     R -- low --> L["scripts only"]
     R -- medium --> M["one challenger + verifier"]
     R -- high --> HH["owner consent → two adversaries,<br/>judge, full battery"]
-    L --> F["6. Finalize receipt"]
+    L --> F["6. Verify<br/>then finalize the receipt"]
     M --> F
     HH --> F
     F -- "rejected (one correction)" --> D
@@ -177,36 +171,35 @@ flowchart TD
 | 8. Release | Owner + author | Benchmark against the last shipped tag, with "what was NOT measured" |
 | 9. Learn | Author | Updated docs, invariants and the README status block |
 
-### The review receipt (RDD)
+### The review receipt (RDD, receipt-driven development)
 
-A receipt is like the store receipt stapled to a shopping bag: it proves exactly which items were checked
-out, at what price, and nobody can add an item afterwards without a new receipt. It is tied to the commit's
-**tree** (`HEAD^{tree}`), so amending only the message keeps it and changing any file voids it.
+A receipt freezes what was reviewed, at what depth and under which card. It is tied to the commit's **tree**
+(`HEAD^{tree}`), so amending only the message keeps it and changing any file voids it.
 
 | Tier | Chosen when (first match, by `rdd_risk.py`) | What runs |
 |---|---|---|
-| exempt | no files, or docs only | nothing; born approved |
-| high | shared build files, critical paths, or a card in the large-model lane | owner consent, two adversaries, a judge, the full test battery |
-| low | tests or docs only, or "What it risks: none" with a small diff | scripts only: role contract, comment gate, docs caps |
-| medium | everything else | one challenger with one lens + a verifier |
+| high | shared build files, critical paths, or a card in the large-model lane (see "lane" in the Glossary) | owner consent, two adversaries, a judge, the full test battery (the project's tests) |
+| exempt | no files, or every path is a doc | nothing; born approved |
+| low | every path is a test, or a test and a doc (docs alone are exempt); or the card says "What it risks: none" with a small diff | scripts only: role contract, comment gate, docs caps |
+| medium | everything else, and any change with no card | one challenger with one lens (one angle of attack) + a verifier |
 
-`finalize` reads only the captures: a script that rejects (role contract FAIL, a doc over its cap) rejects the
+`finalize` reads only the captures (the reviewers' saved answers): a script that rejects (role contract FAIL, a doc over its cap) rejects the
 receipt; a BROKEN finding not refuted by the judge rejects it; an open blind spot without a ruling escalates
 it. A rejection allows one correction; the second goes to the owner. Approval never pushes or opens a PR.
 
 ## The roles
 
-| Role | Tier (model today) | What it does | In one image |
-|---|---|---|---|
-| cartographer | medium (Sonnet 5.5) | Maps the repo before surgery: modules, hotspots, collisions | The surveyor before the builders |
-| proposer | medium (Sonnet 5.5) | Implements exactly the card's "how"; leaves `NEEDS-COMMENT` instead of comments | The surgeon who sticks to the plan |
-| challenger | large (Opus 5.5) | Attacks what the change claims, with a lens and a simpler alternative | The cross-examining lawyer |
-| blind-spot adversary | large (Opus 5.5) | Looks for what nobody is watching | The inspector who checks the attic |
-| judge | medium (Sonnet 5.5), large on a P0 | Rules on findings: CONFIRMED / REFUTED / NEEDS_BENCH / UNRESOLVED | The referee with the rulebook |
-| verifier | medium (Sonnet 5.5) | Checks the change in a clean context against the card | The second opinion |
-| boundary reviewer | medium (Sonnet 5.5) | Dependency boundaries that must not be crossed | The border control |
-| style reviewer, comment gate, human reviewer | small (Haiku 5.5) | Interpret a measured result against a fixed rulebook | The proofreader |
-| mechanic | small (Haiku 5.5) | Applies trivial approved fixes, nothing else | The technician who tightens the bolts |
+| Role | Tier (model today) | What it does |
+|---|---|---|
+| cartographer | medium (Sonnet 5.5) | Maps the repo before surgery: modules, hotspots, collisions |
+| proposer | medium (Sonnet 5.5) | Implements exactly the card's "how"; leaves `NEEDS-COMMENT` instead of comments |
+| challenger | large (Opus 5.5) | Attacks what the change claims, with a lens and a simpler alternative |
+| blind-spot adversary | large (Opus 5.5) | Looks for what nobody is watching |
+| judge | medium (Sonnet 5.5), large on a P0 | Rules on findings: CONFIRMED / REFUTED / NEEDS_BENCH / UNRESOLVED |
+| verifier | medium (Sonnet 5.5) | Checks the change in a clean context against the card |
+| boundary reviewer | medium (Sonnet 5.5) | Dependency boundaries that must not be crossed |
+| style reviewer, comment gate, human reviewer | small (Haiku 5.5) | Interpret a measured result against a fixed rulebook |
+| mechanic | small (Haiku 5.5) | Applies trivial approved fixes, nothing else |
 
 Models are pinned by full id (`claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`), so a subagent never inherits
 the session's model; Opus 5.5 orchestrates, and Fable 5.1 runs only as an owner-approved escalation. Each role has a
@@ -225,14 +218,17 @@ the orchestrator does.
 | `agentic-review` | Review a PR with the kit's agents: both adversaries, the judge, and only CONFIRMED findings become comments |
 | `necessary-comment` | Gate every new comment: the code must explain itself |
 | `verify-per-commit` | Find which commit broke the battery |
-| `pr-message`, `benchmark-release`, `real-environment-minutes` | Deliver: PR body, release benchmark, field-test minutes |
+| `pr-message`, `benchmark-release`, `real-environment-minutes`, `harness-benchmark` | Deliver and measure: PR body, release benchmark, field-test minutes; compare the kit with a plain harness |
 | `review-comment`, `post-review-comment` | Write a review comment with a fixed shape and post it |
-| `human-reply`, `human-review` | Check replies to people against the communication rules (COM-01..19) |
+| `human-reply`, `human-review` | Check replies to people against the communication rules (COM-01..20) |
 
-What the harness enforces so nobody has to remember it (`03-tools/hooks/`, same Python for Claude Code and pi): subagents
-can't edit shared build files (every Gradle build file included) or `.claude/**`; `git push --force` without lease is
-denied; subagents can't push, open PRs, merge or tag; each subagent has a tool-call budget; each role's output is validated
-against its schema on close; pushes without an approved receipt are logged (or asked, in block mode). All of it lands in a ledger.
+The hooks enforce the rules nobody should have to remember. Both Claude Code and pi run the same Python. The four
+a newcomer needs most are below; `03-tools/hooks/` has the rest (tool-call budgets, output checks, the ledger).
+
+- Subagents cannot edit shared build files (every Gradle build file included) or `.claude/**`.
+- `git push --force` without lease is denied.
+- Subagents cannot push, open PRs, merge or tag.
+- A push without an approved receipt is logged, or asked in block mode.
 
 ## How to work, day to day
 
@@ -284,9 +280,11 @@ report pass^k, cost per solved task and paired CIs (why: `odd/research/benchmark
 |---|---|
 | Protected property | A system quality (e.g. data integrity) ranked so trade-offs have a consistent tie-breaker |
 | Invariant | Something that must always stay true, with the mechanism that guards it |
-| Change card | The 9-field defense of a change, validated by script |
-| Review receipt | The record tying a review to an exact tree: tier, budget, captures, verdict |
-| Risk tier | Review depth: exempt, low, medium, high |
+| Change card | The 9-field defense of a change, validated by script. It also gives the review lane: the large-model lane when "For what" or "What it risks" is a critical property, else the medium-model lane |
+| Review receipt (RDD) | The record tying a review to an exact tree: tier, budget, captures, verdict. RDD is receipt-driven development |
+| Risk tier | Review depth: exempt, low, medium, high. A lens is the one angle a reviewer attacks from (for example simplicity or critical flow) |
+| Battery / capture | The battery is the project's tests, run on every commit. A capture is a reviewer's saved answer, read by `finalize` |
+| Harness | The coding tool that runs the agents, such as Claude Code, pi, Codex CLI or OpenCode |
 | Challenger / blind-spot adversary | The reviewer who attacks the claims / the one who hunts what nobody watches |
 | Owner gate | A decision (merge, deploy, release, shared build files) only a named person can take |
 | Tools instance | A per-project copy of `03-tools` holding that project's config, outside its repo |
